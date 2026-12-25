@@ -1,0 +1,1632 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SneakersDB — Control de Negocio & Catálogo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .font-display { font-family: 'Space Grotesk', sans-serif; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; color: #000 !important; }
+      .card-print { border: 1px solid #e5e7eb !important; box-shadow: none !important; }
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-stone-50 text-stone-900 antialiased min-h-screen">
+
+  <!-- ==================== VISTA DE CATÁLOGO PÚBLICO (?catalogo=1) ==================== -->
+  <div id="catalog-view" class="hidden min-h-screen bg-[#fafaf9] text-stone-900">
+    <header class="sticky top-0 z-30 bg-[#fafaf9]/90 backdrop-blur-md border-b border-stone-200/80">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div class="flex items-center justify-between gap-4">
+          <div>
+            <h1 class="font-display text-2xl tracking-tight font-bold uppercase">SneakersDB</h1>
+            <p class="text-xs tracking-widest uppercase text-stone-400">Curated Sneakers & Streetwear</p>
+          </div>
+          <button id="btn-back-admin" class="hidden text-xs px-3.5 py-1.5 rounded-full bg-stone-900 text-white hover:bg-stone-700 transition">
+            ← Volver al Panel
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex bg-stone-200/70 p-1 rounded-full text-xs font-medium">
+            <button data-cat-filter="all" class="cat-filter-btn px-4 py-1.5 rounded-full bg-stone-900 text-white transition">Todos</button>
+            <button data-cat-filter="tenis" class="cat-filter-btn px-4 py-1.5 rounded-full text-stone-600 hover:text-stone-900 transition">Tenis</button>
+            <button data-cat-filter="ropa" class="cat-filter-btn px-4 py-1.5 rounded-full text-stone-600 hover:text-stone-900 transition">Ropa</button>
+          </div>
+          <input id="cat-search" type="text" placeholder="Buscar modelo o talla..."
+            class="text-xs px-4 py-2 rounded-full bg-white border border-stone-200 focus:outline-none focus:border-stone-900 w-full sm:w-48" />
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+      <div class="flex items-center justify-between mb-6 text-xs text-stone-500 uppercase tracking-wider">
+        <span id="catalog-count">Cargando piezas...</span>
+        <span>Piezas disponibles</span>
+      </div>
+
+      <div id="catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+
+      <div id="catalog-empty" class="hidden text-center py-20">
+        <p class="font-display text-lg text-stone-500">No hay piezas disponibles con ese filtro por el momento.</p>
+      </div>
+    </main>
+
+    <footer class="border-t border-stone-200 py-8 text-center text-xs text-stone-400">
+      SneakersDB — Catálogo actualizado en tiempo real
+    </footer>
+  </div>
+
+  <!-- Modal Zoom Producto en Catálogo -->
+  <div id="catalog-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl">
+      <div class="relative bg-stone-100 aspect-square flex items-center justify-center overflow-hidden">
+        <img id="cm-img" src="" alt="" class="w-full h-full object-cover" />
+        <div id="cm-noimg" class="hidden text-stone-400 text-xs uppercase tracking-widest">Sin Imagen</div>
+        <button id="cm-close" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 text-stone-900 flex items-center justify-center shadow hover:bg-stone-900 hover:text-white transition">✕</button>
+        <span id="cm-cat" class="absolute top-3 left-3 text-[10px] uppercase tracking-widest font-semibold px-3 py-1 rounded-full bg-stone-900 text-white"></span>
+      </div>
+      <div class="p-6">
+        <div class="flex justify-between items-start gap-4">
+          <div>
+            <h3 id="cm-name" class="font-display text-xl font-bold"></h3>
+            <p id="cm-meta" class="text-sm text-stone-500 mt-1"></p>
+          </div>
+          <p id="cm-price" class="font-display text-xl font-bold text-stone-900"></p>
+        </div>
+        <div class="mt-6 flex gap-3">
+          <a id="cm-wa" href="#" target="_blank" class="flex-1 text-center py-3 rounded-xl bg-stone-900 text-white text-sm font-medium hover:bg-stone-800 transition">
+            Consultar / Apartar por WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PANTALLA DE LOGIN ==================== -->
+  <div id="auth-view" class="hidden min-h-screen flex items-center justify-center p-4 bg-stone-950 text-stone-100">
+    <div class="w-full max-w-md bg-stone-900 border border-stone-800 rounded-2xl p-8 shadow-2xl">
+      <div class="text-center mb-8">
+        <span class="inline-block px-3 py-1 text-[10px] uppercase tracking-widest rounded-full bg-stone-800 text-stone-300 mb-3">Panel Privado</span>
+        <h1 class="font-display text-3xl font-bold tracking-tight">SneakersDB</h1>
+        <p class="text-sm text-stone-400 mt-1">Acceso exclusivo para socios</p>
+      </div>
+
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-stone-400 mb-1.5">Correo del socio</label>
+          <input id="login-email" type="email" required placeholder="socio@sneakersdb.com"
+            class="w-full px-4 py-2.5 rounded-xl bg-stone-950 border border-stone-800 text-white text-sm focus:outline-none focus:border-white" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-stone-400 mb-1.5">Contraseña</label>
+          <input id="login-password" type="password" required placeholder="••••••••"
+            class="w-full px-4 py-2.5 rounded-xl bg-stone-950 border border-stone-800 text-white text-sm focus:outline-none focus:border-white" />
+        </div>
+        <p id="login-error" class="hidden text-xs text-rose-400"></p>
+        <button type="submit" class="w-full py-3 rounded-xl bg-white text-stone-950 font-semibold text-sm hover:bg-stone-200 transition">
+          Entrar al sistema
+        </button>
+      </form>
+
+      <div class="mt-6 pt-6 border-t border-stone-800 text-center">
+        <a href="?catalogo=1" class="text-xs text-stone-400 hover:text-white underline underline-offset-4">
+          Ir al Catálogo Público de Clientes →
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PANEL DE ADMINISTRACIÓN ==================== -->
+  <div id="admin-view" class="hidden min-h-screen flex flex-col lg:flex-row">
+    <aside class="no-print lg:w-64 bg-stone-950 text-stone-200 flex-shrink-0 flex flex-col justify-between">
+      <div>
+        <div class="p-5 flex items-center justify-between border-b border-stone-800">
+          <div>
+            <h1 class="font-display text-xl font-bold text-white tracking-tight">SneakersDB</h1>
+            <p id="user-email-badge" class="text-[11px] text-stone-400 truncate max-w-[170px]"></p>
+          </div>
+          <button id="mobile-menu-btn" class="lg:hidden px-3 py-1.5 rounded-lg bg-stone-800 text-xs">Menú</button>
+        </div>
+
+        <nav id="admin-nav" class="hidden lg:block p-3 space-y-1 text-sm">
+          <button data-tab="dashboard" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl flex items-center gap-3 bg-white text-stone-950 font-medium">
+            <span>📊</span> Resumen
+          </button>
+          <button data-tab="inventory" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl flex items-center gap-3 text-stone-300 hover:bg-stone-900">
+            <span>👟</span> Compras e Inventario
+          </button>
+          <button data-tab="sales" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl flex items-center gap-3 text-stone-300 hover:bg-stone-900">
+            <span>💰</span> Registro de Ventas
+          </button>
+          <button data-tab="customers" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl flex items-center gap-3 text-stone-300 hover:bg-stone-900">
+            <span>🤝</span> Clientes (Por Cobrar)
+          </button>
+          <button data-tab="debts" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl flex items-center gap-3 text-stone-300 hover:bg-stone-900">
+            <span>🏦</span> Deudas Negocio (Pagar)
+          </button>
+          <button data-tab="expenses" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl flex items-center gap-3 text-stone-300 hover:bg-stone-900">
+            <span>🧾</span> Gastos Operativos
+          </button>
+          <button data-tab="report" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl flex items-center gap-3 text-stone-300 hover:bg-stone-900">
+            <span>📈</span> Reporte Mensual
+          </button>
+          <button data-tab="settings" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl flex items-center gap-3 text-stone-300 hover:bg-stone-900">
+            <span>✨</span> Catálogo y Ajustes
+          </button>
+        </nav>
+      </div>
+
+      <div class="hidden lg:block p-4 border-t border-stone-800 space-y-2">
+        <button id="btn-open-catalog" class="w-full py-2 px-3 rounded-xl bg-stone-800 hover:bg-stone-700 text-xs font-medium text-white transition">
+          Ver Catálogo Público ↗
+        </button>
+        <button id="btn-logout" class="w-full py-2 px-3 rounded-xl border border-stone-800 hover:bg-stone-900 text-xs text-stone-400 transition">
+          Cerrar Sesión
+        </button>
+      </div>
+    </aside>
+
+    <!-- Contenido Principal -->
+    <main class="flex-1 p-4 sm:p-8 max-w-7xl w-full mx-auto overflow-x-hidden">
+
+      <!-- TAB: DASHBOARD -->
+      <section id="tab-dashboard" class="tab-panel space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h2 class="font-display text-2xl font-bold">Resumen del Negocio</h2>
+            <p class="text-sm text-stone-500">Estado actual en tiempo real (<span id="dash-month-label"></span>)</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="openTab('sales')" class="px-4 py-2 rounded-xl bg-stone-900 text-white text-xs font-medium hover:bg-stone-800">+ Nueva Venta</button>
+            <button onclick="openTab('inventory')" class="px-4 py-2 rounded-xl bg-white border border-stone-200 text-xs font-medium hover:bg-stone-100">+ Registrar Compra</button>
+            <button id="btn-copy-catalog" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-medium hover:bg-emerald-700">Copiar Link Catálogo</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div class="bg-white p-5 rounded-2xl border border-stone-200/80 shadow-sm">
+            <p class="text-xs text-stone-500 uppercase tracking-wider">Ventas del Mes</p>
+            <p id="kpi-month-sales" class="font-display text-2xl font-bold mt-1">$0.00</p>
+            <p id="kpi-month-profit" class="text-xs text-emerald-600 mt-1 font-medium">Ganancia real: $0.00</p>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-stone-200/80 shadow-sm">
+            <p class="text-xs text-stone-500 uppercase tracking-wider">Inventario Activo</p>
+            <p id="kpi-stock-count" class="font-display text-2xl font-bold mt-1">0 pzas</p>
+            <p id="kpi-stock-value" class="text-xs text-stone-500 mt-1">Costo invertido: $0.00</p>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-stone-200/80 shadow-sm">
+            <p class="text-xs text-stone-500 uppercase tracking-wider">Clientes nos deben</p>
+            <p id="kpi-receivable" class="font-display text-2xl font-bold mt-1 text-amber-600">$0.00</p>
+            <p id="kpi-receivable-count" class="text-xs text-stone-500 mt-1">0 cuentas pendientes</p>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-stone-200/80 shadow-sm">
+            <p class="text-xs text-stone-500 uppercase tracking-wider">Deudas del negocio</p>
+            <p id="kpi-payable" class="font-display text-2xl font-bold mt-1 text-rose-600">$0.00</p>
+            <p id="kpi-payable-count" class="text-xs text-stone-500 mt-1">0 créditos por pagar</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white p-5 rounded-2xl border border-stone-200/80 shadow-sm">
+            <h3 class="font-display font-semibold mb-3">Últimas Ventas</h3>
+            <div id="dash-recent-sales" class="space-y-2 text-sm text-stone-600"></div>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-stone-200/80 shadow-sm">
+            <h3 class="font-display font-semibold mb-3">Cuentas Pendientes Prioritarias</h3>
+            <div id="dash-pending-debts" class="space-y-2 text-sm text-stone-600"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: INVENTARIO Y COMPRAS -->
+      <section id="tab-inventory" class="tab-panel hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h2 class="font-display text-2xl font-bold">Compras e Inventario</h2>
+            <p class="text-sm text-stone-500">Registra mercancía nueva (Tenis o Ropa) con su costo, precio de venta e imagen.</p>
+          </div>
+          <button id="btn-toggle-purchase-form" class="px-4 py-2.5 rounded-xl bg-stone-900 text-white text-xs font-medium hover:bg-stone-800">
+            + Registrar Compra
+          </button>
+        </div>
+
+        <form id="purchase-form" class="hidden bg-white p-6 rounded-2xl border border-stone-200 shadow-sm space-y-4">
+          <div class="flex justify-between items-center border-b border-stone-100 pb-3">
+            <h3 id="purchase-form-title" class="font-display font-semibold text-lg">Nueva Compra de Producto</h3>
+            <button type="button" id="btn-cancel-purchase" class="text-xs text-stone-500 hover:text-stone-900">Cancelar</button>
+          </div>
+          <input type="hidden" id="p-edit-id" value="" />
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-medium text-stone-600 mb-1">Modelo / Nombre del producto *</label>
+              <input id="p-name" type="text" required placeholder="Ej. Nike Dunk Low Panda / Hoodie Essentials"
+                class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-stone-900" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-stone-600 mb-1">Categoría *</label>
+              <select id="p-category" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm bg-white focus:outline-none focus:border-stone-900">
+                <option value="tenis">Tenis</option>
+                <option value="ropa">Ropa</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-stone-600 mb-1">Talla *</label>
+              <input id="p-size" type="text" required placeholder="Ej. 27 MX / 9 US / L"
+                class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-stone-900" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-stone-600 mb-1">Color *</label>
+              <input id="p-color" type="text" required placeholder="Ej. Blanco / Negro"
+                class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-stone-900" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-stone-600 mb-1">Cantidad (Stock) *</label>
+              <input id="p-qty" type="number" min="0" value="1" required
+                class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-stone-900" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-stone-600 mb-1">Precio de Costo c/u ($) *</label>
+              <input id="p-cost" type="number" step="0.01" min="0" required placeholder="1800"
+                class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-stone-900" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-stone-600 mb-1">Precio de Venta c/u ($) *</label>
+              <input id="p-price" type="number" step="0.01" min="0" required placeholder="2600"
+                class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-stone-900" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-stone-600 mb-1">Fecha de compra *</label>
+              <input id="p-date" type="date" required
+                class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-stone-900" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-medium text-stone-600 mb-1">Imagen del producto (se optimiza automático)</label>
+              <div class="flex items-center gap-3">
+                <input id="p-image-file" type="file" accept="image/*"
+                  class="text-xs file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-stone-100 file:text-stone-700 hover:file:bg-stone-200" />
+                <img id="p-image-preview" src="" class="hidden w-12 h-12 rounded-lg object-cover border border-stone-200" />
+              </div>
+              <input type="hidden" id="p-image-data" value="" />
+            </div>
+            <div class="flex items-center pt-4">
+              <label class="flex items-center gap-2 text-xs font-medium text-stone-700 cursor-pointer">
+                <input id="p-visible" type="checkbox" checked class="rounded border-stone-300" />
+                Mostrar en Catálogo Público
+              </label>
+            </div>
+          </div>
+
+          <div id="p-credit-box" class="p-4 rounded-xl bg-stone-50 border border-stone-200 space-y-3">
+            <label class="flex items-center gap-2 text-xs font-semibold text-stone-800 cursor-pointer">
+              <input id="p-is-credit" type="checkbox" class="rounded border-stone-300" />
+              Esta compra fue A CRÉDITO (generar deuda del negocio automáticamente)
+            </label>
+            <div id="p-credit-fields" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+              <input id="p-supplier" type="text" placeholder="Proveedor / Persona a quien se debe"
+                class="px-3 py-2 rounded-xl border border-stone-200 bg-white text-xs" />
+              <input id="p-advance" type="number" step="0.01" min="0" value="0" placeholder="Anticipo pagado ($)"
+                class="px-3 py-2 rounded-xl border border-stone-200 bg-white text-xs" />
+              <input id="p-due-date" type="date" title="Fecha límite de pago"
+                class="px-3 py-2 rounded-xl border border-stone-200 bg-white text-xs" />
+            </div>
+          </div>
+
+          <div class="flex justify-end">
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-stone-900 text-white text-sm font-medium hover:bg-stone-800">
+              Guardar Producto
+            </button>
+          </div>
+        </form>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <input id="inv-search" type="text" placeholder="Buscar modelo, talla o color..."
+            class="px-4 py-2 rounded-xl bg-white border border-stone-200 text-sm w-full sm:w-64 focus:outline-none focus:border-stone-900" />
+          <select id="inv-cat-filter" class="px-3 py-2 rounded-xl bg-white border border-stone-200 text-sm">
+            <option value="all">Todas las categorías</option>
+            <option value="tenis">Solo Tenis</option>
+            <option value="ropa">Solo Ropa</option>
+          </select>
+          <select id="inv-stock-filter" class="px-3 py-2 rounded-xl bg-white border border-stone-200 text-sm">
+            <option value="available">En Stock</option>
+            <option value="all">Todos (incl. agotados)</option>
+            <option value="out">Agotados</option>
+          </select>
+        </div>
+
+        <div id="inventory-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- TAB: VENTAS -->
+      <section id="tab-sales" class="tab-panel hidden space-y-6">
+        <div>
+          <h2 class="font-display text-2xl font-bold">Registro de Ventas</h2>
+          <p class="text-sm text-stone-500">Al registrar una venta se descuenta el stock y si es a crédito se agrega a Clientes por Cobrar.</p>
+        </div>
+
+        <form id="sale-form" class="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm space-y-4">
+          <h3 class="font-display font-semibold">Nueva Venta</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-medium text-stone-600 mb-1">Producto del inventario *</label>
+              <select id="s-product" required class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm bg-white focus:outline-none focus:border-stone-900">
+                <option value="">Selecciona un producto...</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-stone-600 mb-1">Cantidad *</label>
+              <input id="s-qty" type="number" min="1" value="1" required
+                class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-stone-600 mb-1">Precio Venta Final c/u ($) *</label>
+              <input id="s-price" type="number" step="0.01" min="0" required
+                class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-stone-600 mb-1">Fecha de venta *</label>
+              <input id="s-date" type="date" required
+                class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-stone-600 mb-1">Forma de pago *</label>
+              <select id="s-payment" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm bg-white">
+                <option value="efectivo">Contado — Efectivo</option>
+                <option value="transferencia">Contado — Transferencia</option>
+                <option value="tarjeta">Contado — Tarjeta</option>
+                <option value="credito">A Crédito (Cliente queda a deber)</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-medium text-stone-600 mb-1">Nombre del Cliente (opcional en contado / obligatorio en crédito)</label>
+              <input id="s-customer" type="text" placeholder="Ej. Carlos Pérez"
+                class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm" />
+            </div>
+          </div>
+
+          <div id="s-credit-fields" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl bg-amber-50 border border-amber-200">
+            <div>
+              <label class="block text-xs font-medium text-amber-900 mb-1">Teléfono / WhatsApp del cliente</label>
+              <input id="s-phone" type="text" placeholder="55 1234 5678"
+                class="w-full px-3 py-2 rounded-xl border border-amber-200 bg-white text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-amber-900 mb-1">Anticipo / Enganche recibido hoy ($)</label>
+              <input id="s-advance" type="number" step="0.01" min="0" value="0"
+                class="w-full px-3 py-2 rounded-xl border border-amber-200 bg-white text-sm" />
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
+            <p id="s-preview-profit" class="text-xs text-stone-500">Selecciona un producto para ver la ganancia estimada.</p>
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-stone-900 text-white text-sm font-medium hover:bg-stone-800">
+              Registrar Venta
+            </button>
+          </div>
+        </form>
+
+        <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+          <div class="p-4 border-b border-stone-100">
+            <h3 class="font-display font-semibold">Historial de Ventas</h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-stone-50 text-xs text-stone-500 uppercase">
+                <tr>
+                  <th class="px-4 py-3">Fecha</th>
+                  <th class="px-4 py-3">Producto</th>
+                  <th class="px-4 py-3">Cliente / Pago</th>
+                  <th class="px-4 py-3 text-right">Venta</th>
+                  <th class="px-4 py-3 text-right">Ganancia</th>
+                  <th class="px-4 py-3"></th>
+                </tr>
+              </thead>
+              <tbody id="sales-table" class="divide-y divide-stone-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: CLIENTES POR COBRAR -->
+      <section id="tab-customers" class="tab-panel hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h2 class="font-display text-2xl font-bold">Clientes que deben al negocio</h2>
+            <p class="text-sm text-stone-500">Control de ventas a crédito y registro de abonos.</p>
+          </div>
+          <button id="btn-toggle-cdebt" class="px-4 py-2 rounded-xl bg-stone-900 text-white text-xs font-medium">+ Agregar Deuda de Cliente Manual</button>
+        </div>
+
+        <form id="cdebt-form" class="hidden bg-white p-5 rounded-2xl border border-stone-200 grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <input id="cd-name" type="text" required placeholder="Nombre del cliente *" class="px-3 py-2 rounded-xl border border-stone-200 text-sm" />
+          <input id="cd-phone" type="text" placeholder="Teléfono / WhatsApp" class="px-3 py-2 rounded-xl border border-stone-200 text-sm" />
+          <input id="cd-concept" type="text" required placeholder="Concepto / Producto *" class="px-3 py-2 rounded-xl border border-stone-200 text-sm" />
+          <input id="cd-amount" type="number" step="0.01" min="1" required placeholder="Monto total que debe ($) *" class="px-3 py-2 rounded-xl border border-stone-200 text-sm" />
+          <input id="cd-date" type="date" required class="px-3 py-2 rounded-xl border border-stone-200 text-sm" />
+          <button type="submit" class="px-4 py-2 rounded-xl bg-stone-900 text-white text-sm font-medium">Guardar Cuenta</button>
+        </form>
+
+        <div id="customers-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+
+      <!-- TAB: DEUDAS DEL NEGOCIO -->
+      <section id="tab-debts" class="tab-panel hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h2 class="font-display text-2xl font-bold">Deudas del Negocio (Por Pagar)</h2>
+            <p class="text-sm text-stone-500">Créditos con proveedores por compras de mercancía.</p>
+          </div>
+          <button id="btn-toggle-bdebt" class="px-4 py-2 rounded-xl bg-stone-900 text-white text-xs font-medium">+ Registrar Deuda Manual</button>
+        </div>
+
+        <form id="bdebt-form" class="hidden bg-white p-5 rounded-2xl border border-stone-200 grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <input id="bd-supplier" type="text" required placeholder="Proveedor / Acreedor *" class="px-3 py-2 rounded-xl border border-stone-200 text-sm" />
+          <input id="bd-concept" type="text" required placeholder="Concepto / Lote *" class="px-3 py-2 rounded-xl border border-stone-200 text-sm" />
+          <input id="bd-amount" type="number" step="0.01" min="1" required placeholder="Monto total ($) *" class="px-3 py-2 rounded-xl border border-stone-200 text-sm" />
+          <input id="bd-date" type="date" required class="px-3 py-2 rounded-xl border border-stone-200 text-sm" />
+          <input id="bd-due" type="date" title="Fecha límite de pago" class="px-3 py-2 rounded-xl border border-stone-200 text-sm" />
+          <button type="submit" class="px-4 py-2 rounded-xl bg-stone-900 text-white text-sm font-medium">Guardar Deuda</button>
+        </form>
+
+        <div id="debts-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+
+      <!-- TAB: GASTOS OPERATIVOS -->
+      <section id="tab-expenses" class="tab-panel hidden space-y-6">
+        <div>
+          <h2 class="font-display text-2xl font-bold">Gastos del Negocio</h2>
+          <p class="text-sm text-stone-500">Registra envíos, bolsas, publicidad, renta, etc. para restarlos en tu ganancia real mensual.</p>
+        </div>
+
+        <form id="expense-form" class="bg-white p-5 rounded-2xl border border-stone-200 grid grid-cols-1 sm:grid-cols-4 gap-4 items-end">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-medium text-stone-600 mb-1">Descripción del gasto *</label>
+            <input id="e-desc" type="text" required placeholder="Ej. Guía de envío DHL / Pauta Instagram"
+              class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-stone-600 mb-1">Categoría</label>
+            <select id="e-cat" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm bg-white">
+              <option value="Envíos">Envíos / Paquetería</option>
+              <option value="Publicidad">Publicidad / Marketing</option>
+              <option value="Empaque">Empaque / Bolsas / Cajas</option>
+              <option value="Operación">Renta / Servicios / Comisiones</option>
+              <option value="Otro">Otro</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-stone-600 mb-1">Monto ($) *</label>
+            <input id="e-amount" type="number" step="0.01" min="0.01" required placeholder="250"
+              class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-stone-600 mb-1">Fecha *</label>
+            <input id="e-date" type="date" required class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm" />
+          </div>
+          <div class="sm:col-span-3 flex justify-end">
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-stone-900 text-white text-sm font-medium hover:bg-stone-800">
+              + Registrar Gasto
+            </button>
+          </div>
+        </form>
+
+        <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-stone-50 text-xs text-stone-500 uppercase">
+              <tr>
+                <th class="px-4 py-3">Fecha</th>
+                <th class="px-4 py-3">Descripción</th>
+                <th class="px-4 py-3">Categoría</th>
+                <th class="px-4 py-3 text-right">Monto</th>
+                <th class="px-4 py-3"></th>
+              </tr>
+            </thead>
+            <tbody id="expenses-table" class="divide-y divide-stone-100"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB: REPORTE MENSUAL -->
+      <section id="tab-report" class="tab-panel hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h2 class="font-display text-2xl font-bold">Reporte Mensual — SneakersDB</h2>
+            <p class="text-sm text-stone-500">Todos los movimientos, gastos y ganancia real del mes seleccionado.</p>
+          </div>
+          <div class="no-print flex flex-wrap items-center gap-2">
+            <input id="report-month" type="month" class="px-3 py-2 rounded-xl bg-white border border-stone-200 text-sm font-medium" />
+            <button id="btn-export-csv" class="px-4 py-2 rounded-xl bg-white border border-stone-200 text-xs font-medium hover:bg-stone-100">Exportar CSV</button>
+            <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-stone-900 text-white text-xs font-medium hover:bg-stone-800">Imprimir / PDF</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <div class="card-print bg-white p-4 rounded-2xl border border-stone-200">
+            <p class="text-[11px] uppercase text-stone-500">Ingresos por Ventas</p>
+            <p id="rep-sales" class="font-display text-xl font-bold mt-1">$0.00</p>
+          </div>
+          <div class="card-print bg-white p-4 rounded-2xl border border-stone-200">
+            <p class="text-[11px] uppercase text-stone-500">Costo de lo Vendido</p>
+            <p id="rep-cost" class="font-display text-xl font-bold mt-1 text-stone-700">$0.00</p>
+          </div>
+          <div class="card-print bg-white p-4 rounded-2xl border border-stone-200">
+            <p class="text-[11px] uppercase text-stone-500">Ganancia Bruta</p>
+            <p id="rep-gross" class="font-display text-xl font-bold mt-1 text-blue-600">$0.00</p>
+          </div>
+          <div class="card-print bg-white p-4 rounded-2xl border border-stone-200">
+            <p class="text-[11px] uppercase text-stone-500">Gastos del Mes</p>
+            <p id="rep-expenses" class="font-display text-xl font-bold mt-1 text-rose-600">$0.00</p>
+          </div>
+          <div class="card-print bg-stone-900 text-white p-4 rounded-2xl">
+            <p class="text-[11px] uppercase text-stone-300">Ganancia Real (Neta)</p>
+            <p id="rep-net" class="font-display text-2xl font-bold mt-1 text-emerald-400">$0.00</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+          <div class="card-print bg-white p-4 rounded-2xl border border-stone-200 flex justify-between items-center">
+            <span class="text-stone-500">Invertido en compras del mes:</span>
+            <strong id="rep-purchases" class="text-sm">$0.00</strong>
+          </div>
+          <div class="card-print bg-white p-4 rounded-2xl border border-stone-200 flex justify-between items-center">
+            <span class="text-stone-500">Abonos cobrados a clientes:</span>
+            <strong id="rep-cust-paid" class="text-sm text-emerald-600">$0.00</strong>
+          </div>
+          <div class="card-print bg-white p-4 rounded-2xl border border-stone-200 flex justify-between items-center">
+            <span class="text-stone-500">Pagos hechos a deudas:</span>
+            <strong id="rep-debt-paid" class="text-sm text-amber-600">$0.00</strong>
+          </div>
+        </div>
+
+        <div class="card-print bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden">
+          <div class="p-4 border-b border-stone-100 flex flex-wrap justify-between items-center gap-2">
+            <h3 class="font-display font-semibold">Detalle de Movimientos del Mes</h3>
+            <select id="rep-type-filter" class="no-print px-3 py-1.5 rounded-xl border border-stone-200 text-xs bg-white">
+              <option value="all">Todos los movimientos</option>
+              <option value="Venta">Solo Ventas</option>
+              <option value="Compra">Solo Compras</option>
+              <option value="Gasto">Solo Gastos</option>
+              <option value="Cobro Cliente">Cobros de Clientes</option>
+              <option value="Pago Deuda">Pagos a Deudas</option>
+            </select>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-stone-50 text-xs text-stone-500 uppercase">
+                <tr>
+                  <th class="px-4 py-3">Fecha</th>
+                  <th class="px-4 py-3">Tipo</th>
+                  <th class="px-4 py-3">Detalle</th>
+                  <th class="px-4 py-3 text-right">Monto</th>
+                </tr>
+              </thead>
+              <tbody id="report-table" class="divide-y divide-stone-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: CONFIGURACIÓN Y CATÁLOGO -->
+      <section id="tab-settings" class="tab-panel hidden space-y-6">
+        <div>
+          <h2 class="font-display text-2xl font-bold">Catálogo Compartible y Ajustes</h2>
+          <p class="text-sm text-stone-500">Configura el enlace público para tus clientes y tu número de WhatsApp para recibir pedidos.</p>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm space-y-4 max-w-2xl">
+          <h3 class="font-display font-semibold">Enlace Público para Clientes</h3>
+          <p class="text-xs text-stone-500">Comparte este enlace en Instagram, TikTok o WhatsApp. Tus clientes verán únicamente los productos disponibles (Tenis y Ropa) sin ver costos ni datos privados.</p>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="catalog-share-url" type="text" readonly class="flex-1 px-3 py-2 rounded-xl bg-stone-50 border border-stone-200 text-xs text-stone-700" />
+            <button id="btn-copy-url-2" class="px-4 py-2 rounded-xl bg-stone-900 text-white text-xs font-medium hover:bg-stone-800">Copiar Enlace</button>
+            <button id="btn-preview-cat-2" class="px-4 py-2 rounded-xl border border-stone-300 text-xs font-medium hover:bg-stone-100">Vista Previa</button>
+          </div>
+        </div>
+
+        <form id="settings-form" class="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm space-y-4 max-w-2xl">
+          <h3 class="font-display font-semibold">WhatsApp de Pedidos</h3>
+          <div>
+            <label class="block text-xs font-medium text-stone-600 mb-1">Número de WhatsApp (con código de país, ej. 5215512345678)</label>
+            <input id="set-wa" type="text" placeholder="5215512345678"
+              class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm" />
+          </div>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-stone-900 text-white text-xs font-medium hover:bg-stone-800">
+            Guardar Configuración
+          </button>
+        </form>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- MODAL PARA REGISTRAR ABONO -->
+  <div id="payment-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+      <h3 id="pm-title" class="font-display text-lg font-bold">Registrar Abono</h3>
+      <p id="pm-subtitle" class="text-xs text-stone-500"></p>
+      <form id="payment-form" class="space-y-3">
+        <input type="hidden" id="pm-type" />
+        <input type="hidden" id="pm-id" />
+        <div>
+          <label class="block text-xs font-medium text-stone-600 mb-1">Monto del abono ($) *</label>
+          <input id="pm-amount" type="number" step="0.01" min="0.01" required class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-stone-600 mb-1">Fecha *</label>
+          <input id="pm-date" type="date" required class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-stone-600 mb-1">Nota (opcional)</label>
+          <input id="pm-note" type="text" placeholder="Ej. Transferencia BBVA" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="pm-cancel" class="px-4 py-2 rounded-xl border border-stone-200 text-xs font-medium">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-stone-900 text-white text-xs font-medium">Guardar Abono</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast de Notificaciones -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl bg-stone-900 text-white text-xs font-medium shadow-lg"></div>
+
+  <!-- ==================== LÓGICA + FIREBASE ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
+    import {
+      getFirestore, collection, doc, addDoc, setDoc, updateDoc, deleteDoc,
+      onSnapshot, query, orderBy
+    } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyD4zuKbAP_Z32VLyF8s8w-5x16RsiYKXro",
+      authDomain: "sneakersdb-fdd1c.firebaseapp.com",
+      projectId: "sneakersdb-fdd1c",
+      storageBucket: "sneakersdb-fdd1c.firebasestorage.app",
+      messagingSenderId: "582339574785",
+      appId: "1:582339574785:web:85bd0ec0942ad35f83d400"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const state = {
+      user: null,
+      products: [],
+      sales: [],
+      customerDebts: [],
+      businessDebts: [],
+      expenses: [],
+      publicCatalog: [],
+      settings: { whatsapp: "" },
+      catFilter: "all",
+      catSearch: ""
+    };
+
+    const unsubscribers = [];
+
+    const $ = (id) => document.getElementById(id);
+    const todayStr = () => new Date().toISOString().slice(0, 10);
+    const currentMonthStr = () => new Date().toISOString().slice(0, 7);
+    const money = (n) => "$" + Number(n || 0).toLocaleString("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const esc = (str) => String(str ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+
+    function showToast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.classList.add("hidden"), 3000);
+    }
+
+    function compressImage(file, maxSize = 650, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width, h = img.height;
+            if (w > maxSize || h > maxSize) {
+              if (w > h) { h = Math.round((h * maxSize) / w); w = maxSize; }
+              else { w = Math.round((w * maxSize) / h); h = maxSize; }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+            let dataUrl = canvas.toDataURL("image/webp", quality);
+            if (!dataUrl.startsWith("data:image/webp")) dataUrl = canvas.toDataURL("image/jpeg", quality);
+            resolve(dataUrl);
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    $("p-date").value = todayStr();
+    $("s-date").value = todayStr();
+    $("cd-date").value = todayStr();
+    $("bd-date").value = todayStr();
+    $("e-date").value = todayStr();
+    $("report-month").value = currentMonthStr();
+    $("dash-month-label").textContent = currentMonthStr();
+
+    function getCatalogUrl() {
+      const url = new URL(window.location.href);
+      url.searchParams.set("catalogo", "1");
+      return url.toString();
+    }
+    $("catalog-share-url").value = getCatalogUrl();
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const isCatalogMode = urlParams.get("catalogo") === "1";
+
+    // ==================== MODO CATÁLOGO PÚBLICO ====================
+    if (isCatalogMode) {
+      $("catalog-view").classList.remove("hidden");
+      onSnapshot(collection(db, "public_catalog"), (snap) => {
+        state.publicCatalog = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderPublicCatalog();
+      }, (err) => {
+        console.error(err);
+        $("catalog-count").textContent = "Error leyendo catálogo (revisa las reglas de Firestore).";
+      });
+      onSnapshot(doc(db, "public_settings", "store"), (snap) => {
+        if (snap.exists()) state.settings = snap.data();
+      });
+    }
+
+    function renderPublicCatalog() {
+      const grid = $("catalog-grid");
+      const search = state.catSearch.toLowerCase().trim();
+      const items = state.publicCatalog.filter(item => {
+        if (!item.active || Number(item.stock || 0) <= 0) return false;
+        if (state.catFilter !== "all" && item.category !== state.catFilter) return false;
+        if (search) {
+          const haystack = `${item.name} ${item.size} ${item.color} ${item.category}`.toLowerCase();
+          if (!haystack.includes(search)) return false;
+        }
+        return true;
+      });
+
+      $("catalog-count").textContent = `${items.length} ${items.length === 1 ? "pieza" : "piezas"}`;
+
+      if (items.length === 0) {
+        grid.innerHTML = "";
+        $("catalog-empty").classList.remove("hidden");
+        return;
+      }
+      $("catalog-empty").classList.add("hidden");
+
+      grid.innerHTML = items.map(item => `
+        <article class="group cursor-pointer" onclick="window.__openCatalogModal('${item.id}')">
+          <div class="relative aspect-[4/5] bg-stone-200/60 rounded-2xl overflow-hidden mb-3">
+            ${item.image
+              ? `<img src="${item.image}" alt="${esc(item.name)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />`
+              : `<div class="w-full h-full flex items-center justify-center text-stone-400 text-xs uppercase tracking-widest">Sin Imagen</div>`
+            }
+            <span class="absolute top-3 left-3 text-[10px] uppercase tracking-widest font-semibold px-2.5 py-1 rounded-full bg-white/90 backdrop-blur text-stone-900">
+              ${item.category === "tenis" ? "Tenis" : "Ropa"}
+            </span>
+          </div>
+          <div class="flex justify-between items-start gap-2 px-1">
+            <div>
+              <h3 class="font-display font-semibold text-base text-stone-900 leading-snug">${esc(item.name)}</h3>
+              <p class="text-xs text-stone-500 mt-0.5">Talla ${esc(item.size)} · ${esc(item.color)}</p>
+            </div>
+            <span class="font-display font-semibold text-sm text-stone-900">${money(item.price)}</span>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    window.__openCatalogModal = (id) => {
+      const item = state.publicCatalog.find(x => x.id === id);
+      if (!item) return;
+      $("cm-img").src = item.image || "";
+      $("cm-img").classList.toggle("hidden", !item.image);
+      $("cm-noimg").classList.toggle("hidden", Boolean(item.image));
+      $("cm-cat").textContent = item.category === "tenis" ? "Tenis" : "Ropa";
+      $("cm-name").textContent = item.name;
+      $("cm-meta").textContent = `Talla ${item.size} · Color ${item.color} · Disponibles: ${item.stock}`;
+      $("cm-price").textContent = money(item.price);
+
+      const waNum = (state.settings.whatsapp || "").replace(/\D/g, "");
+      const msg = encodeURIComponent(`Hola! Me interesa del catálogo de SneakersDB: *${item.name}* (Talla ${item.size}, ${item.color}) de ${money(item.price)}. ¿Sigue disponible?`);
+      $("cm-wa").href = waNum ? `https://wa.me/${waNum}?text=${msg}` : `https://wa.me/?text=${msg}`;
+      $("catalog-modal").classList.remove("hidden");
+    };
+
+    $("cm-close").onclick = () => $("catalog-modal").classList.add("hidden");
+    $("catalog-modal").onclick = (e) => { if (e.target.id === "catalog-modal") $("catalog-modal").classList.add("hidden"); };
+
+    document.querySelectorAll(".cat-filter-btn").forEach(btn => {
+      btn.onclick = () => {
+        state.catFilter = btn.dataset.catFilter;
+        document.querySelectorAll(".cat-filter-btn").forEach(b => {
+          const active = b.dataset.catFilter === state.catFilter;
+          b.className = `cat-filter-btn px-4 py-1.5 rounded-full transition ${active ? "bg-stone-900 text-white" : "text-stone-600 hover:text-stone-900"}`;
+        });
+        renderPublicCatalog();
+      };
+    });
+    $("cat-search").oninput = (e) => { state.catSearch = e.target.value; renderPublicCatalog(); };
+
+    // ==================== AUTENTICACIÓN DE SOCIOS ====================
+    if (!isCatalogMode) {
+      onAuthStateChanged(auth, (user) => {
+        state.user = user;
+        unsubscribers.forEach(u => u());
+        unsubscribers.length = 0;
+
+        if (user) {
+          $("auth-view").classList.add("hidden");
+          $("admin-view").classList.remove("hidden");
+          $("user-email-badge").textContent = user.email;
+          startRealtimeListeners();
+        } else {
+          $("admin-view").classList.add("hidden");
+          $("auth-view").classList.remove("hidden");
+        }
+      });
+    }
+
+    $("login-form").onsubmit = async (e) => {
+      e.preventDefault();
+      $("login-error").classList.add("hidden");
+      try {
+        await signInWithEmailAndPassword(auth, $("login-email").value.trim(), $("login-password").value);
+      } catch (err) {
+        $("login-error").textContent = "Correo o contraseña incorrectos, o usuario no creado en Firebase Auth.";
+        $("login-error").classList.remove("hidden");
+      }
+    };
+
+    $("btn-logout").onclick = () => signOut(auth);
+
+    // ==================== LISTENERS EN TIEMPO REAL ====================
+    function startRealtimeListeners() {
+      unsubscribers.push(
+        onSnapshot(query(collection(db, "products"), orderBy("createdAt", "desc")), (snap) => {
+          state.products = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          renderAll();
+        }),
+        onSnapshot(query(collection(db, "sales"), orderBy("createdAt", "desc")), (snap) => {
+          state.sales = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          renderAll();
+        }),
+        onSnapshot(query(collection(db, "customer_debts"), orderBy("createdAt", "desc")), (snap) => {
+          state.customerDebts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          renderAll();
+        }),
+        onSnapshot(query(collection(db, "business_debts"), orderBy("createdAt", "desc")), (snap) => {
+          state.businessDebts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          renderAll();
+        }),
+        onSnapshot(query(collection(db, "expenses"), orderBy("createdAt", "desc")), (snap) => {
+          state.expenses = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          renderAll();
+        }),
+        onSnapshot(doc(db, "public_settings", "store"), (snap) => {
+          if (snap.exists()) {
+            state.settings = snap.data();
+            $("set-wa").value = state.settings.whatsapp || "";
+          }
+        })
+      );
+    }
+
+    // ==================== NAVEGACIÓN DE PESTAÑAS ====================
+    window.openTab = (tabName) => {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+      $(`tab-${tabName}`).classList.remove("hidden");
+      document.querySelectorAll(".nav-btn").forEach(b => {
+        const active = b.dataset.tab === tabName;
+        b.className = `nav-btn w-full text-left px-3.5 py-2.5 rounded-xl flex items-center gap-3 transition ${
+          active ? "bg-white text-stone-950 font-medium" : "text-stone-300 hover:bg-stone-900"
+        }`;
+      });
+      if (window.innerWidth < 1024) $("admin-nav").classList.add("hidden");
+    };
+
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.onclick = () => window.openTab(btn.dataset.tab);
+    });
+    $("mobile-menu-btn").onclick = () => $("admin-nav").classList.toggle("hidden");
+
+    const openCatalogTab = () => window.open(getCatalogUrl(), "_blank");
+    $("btn-open-catalog").onclick = openCatalogTab;
+    $("btn-preview-cat-2").onclick = openCatalogTab;
+
+    const copyCatalogLink = () => {
+      navigator.clipboard.writeText(getCatalogUrl());
+      showToast("Enlace del catálogo copiado al portapapeles");
+    };
+    $("btn-copy-catalog").onclick = copyCatalogLink;
+    $("btn-copy-url-2").onclick = copyCatalogLink;
+
+    // ==================== INVENTARIO Y COMPRAS ====================
+    $("btn-toggle-purchase-form").onclick = () => {
+      $("p-edit-id").value = "";
+      $("purchase-form-title").textContent = "Nueva Compra de Producto";
+      $("purchase-form").reset();
+      $("p-date").value = todayStr();
+      $("p-image-data").value = "";
+      $("p-image-preview").classList.add("hidden");
+      $("p-credit-box").classList.remove("hidden");
+      $("p-credit-fields").classList.add("hidden");
+      $("purchase-form").classList.toggle("hidden");
+    };
+    $("btn-cancel-purchase").onclick = () => $("purchase-form").classList.add("hidden");
+    $("p-is-credit").onchange = (e) => $("p-credit-fields").classList.toggle("hidden", !e.target.checked);
+
+    $("p-image-file").onchange = async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      showToast("Optimizando imagen...");
+      const compressed = await compressImage(file);
+      $("p-image-data").value = compressed;
+      $("p-image-preview").src = compressed;
+      $("p-image-preview").classList.remove("hidden");
+      showToast("Imagen lista");
+    };
+
+    $("purchase-form").onsubmit = async (e) => {
+      e.preventDefault();
+      const editId = $("p-edit-id").value;
+      const name = $("p-name").value.trim();
+      const category = $("p-category").value;
+      const size = $("p-size").value.trim();
+      const color = $("p-color").value.trim();
+      const qty = Number($("p-qty").value);
+      const costPrice = Number($("p-cost").value);
+      const salePrice = Number($("p-price").value);
+      const date = $("p-date").value;
+      const image = $("p-image-data").value;
+      const visible = $("p-visible").checked;
+
+      try {
+        if (editId) {
+          await updateDoc(doc(db, "products", editId), {
+            name, category, size, color, stock: qty, costPrice, salePrice, date, monthKey: date.slice(0, 7), image, visible
+          });
+          await setDoc(doc(db, "public_catalog", editId), {
+            name, category, size, color, price: salePrice, stock: qty, image, active: visible, updatedAt: Date.now()
+          }, { merge: true });
+          showToast("Producto actualizado");
+        } else {
+          const ref = await addDoc(collection(db, "products"), {
+            name, category, size, color, stock: qty, initialQty: qty, costPrice, salePrice,
+            date, monthKey: date.slice(0, 7), image, visible,
+            createdAt: Date.now(), createdBy: state.user.email
+          });
+          await setDoc(doc(db, "public_catalog", ref.id), {
+            name, category, size, color, price: salePrice, stock: qty, image, active: visible, updatedAt: Date.now()
+          });
+
+          if ($("p-is-credit").checked) {
+            const total = costPrice * qty;
+            const adv = Number($("p-advance").value || 0);
+            const balance = Math.max(0, total - adv);
+            await addDoc(collection(db, "business_debts"), {
+              supplier: $("p-supplier").value.trim() || "Proveedor sin especificar",
+              concept: `${qty}x ${name} (${size})`,
+              totalAmount: total, paidAmount: adv, balance,
+              date, dueDate: $("p-due-date").value || "", monthKey: date.slice(0, 7), productId: ref.id,
+              payments: adv > 0 ? [{ amount: adv, date, note: "Anticipo inicial" }] : [],
+              status: balance <= 0 ? "paid" : "pending", createdAt: Date.now()
+            });
+          }
+          showToast("Compra registrada correctamente");
+        }
+        $("purchase-form").classList.add("hidden");
+      } catch (err) {
+        console.error(err);
+        showToast("Error al guardar producto: " + err.message);
+      }
+    };
+
+    window.__editProduct = (id) => {
+      const p = state.products.find(x => x.id === id);
+      if (!p) return;
+      $("p-edit-id").value = p.id;
+      $("purchase-form-title").textContent = "Editar Producto";
+      $("p-name").value = p.name;
+      $("p-category").value = p.category;
+      $("p-size").value = p.size;
+      $("p-color").value = p.color;
+      $("p-qty").value = p.stock;
+      $("p-cost").value = p.costPrice;
+      $("p-price").value = p.salePrice;
+      $("p-date").value = p.date || todayStr();
+      $("p-visible").checked = p.visible !== false;
+      $("p-image-data").value = p.image || "";
+      if (p.image) {
+        $("p-image-preview").src = p.image;
+        $("p-image-preview").classList.remove("hidden");
+      } else {
+        $("p-image-preview").classList.add("hidden");
+      }
+      $("p-credit-box").classList.add("hidden");
+      $("purchase-form").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    window.__deleteProduct = async (id) => {
+      if (!confirm("¿Eliminar este producto del inventario y del catálogo?")) return;
+      await deleteDoc(doc(db, "products", id));
+      try { await deleteDoc(doc(db, "public_catalog", id)); } catch {}
+      showToast("Producto eliminado");
+    };
+
+    $("inv-search").oninput = () => renderInventory();
+    $("inv-cat-filter").onchange = () => renderInventory();
+    $("inv-stock-filter").onchange = () => renderInventory();
+
+    function renderInventory() {
+      const q = $("inv-search").value.toLowerCase().trim();
+      const cat = $("inv-cat-filter").value;
+      const stockF = $("inv-stock-filter").value;
+
+      const list = state.products.filter(p => {
+        if (cat !== "all" && p.category !== cat) return false;
+        if (stockF === "available" && Number(p.stock) <= 0) return false;
+        if (stockF === "out" && Number(p.stock) > 0) return false;
+        if (q && !`${p.name} ${p.size} ${p.color}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const grid = $("inventory-grid");
+      if (!list.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-12 text-sm text-stone-400">No hay productos que coincidan.</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(p => `
+        <div class="bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-sm flex flex-col">
+          <div class="flex gap-3 p-4">
+            <div class="w-20 h-20 rounded-xl bg-stone-100 flex-shrink-0 overflow-hidden flex items-center justify-center">
+              ${p.image ? `<img src="${p.image}" class="w-full h-full object-cover" />` : `<span class="text-[10px] text-stone-400">Sin foto</span>`}
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[10px] uppercase tracking-wider font-semibold px-2 py-0.5 rounded-full ${p.category === "tenis" ? "bg-stone-900 text-white" : "bg-stone-200 text-stone-800"}">
+                  ${p.category}
+                </span>
+                <span class="text-xs font-semibold ${p.stock > 0 ? "text-emerald-600" : "text-rose-500"}">
+                  ${p.stock > 0 ? `Stock: ${p.stock}` : "Agotado"}
+                </span>
+              </div>
+              <h4 class="font-display font-semibold text-sm truncate mt-1">${esc(p.name)}</h4>
+              <p class="text-xs text-stone-500">Talla ${esc(p.size)} · ${esc(p.color)}</p>
+              <div class="flex gap-3 mt-1.5 text-xs">
+                <span class="text-stone-500">Costo: <strong>${money(p.costPrice)}</strong></span>
+                <span class="text-stone-900">Venta: <strong>${money(p.salePrice)}</strong></span>
+              </div>
+            </div>
+          </div>
+          <div class="px-4 py-2.5 bg-stone-50 border-t border-stone-100 flex justify-between items-center text-xs">
+            <span class="text-stone-400">${p.visible !== false ? "Visible en catálogo" : "Oculto"}</span>
+            <div class="flex gap-3">
+              <button onclick="window.__editProduct('${p.id}')" class="text-stone-700 font-medium hover:underline">Editar</button>
+              <button onclick="window.__deleteProduct('${p.id}')" class="text-rose-600 hover:underline">Eliminar</button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // ==================== VENTAS ====================
+    $("s-product").onchange = (e) => {
+      const p = state.products.find(x => x.id === e.target.value);
+      if (p) {
+        $("s-price").value = p.salePrice;
+        $("s-qty").max = p.stock;
+      }
+      updateSalePreview();
+    };
+    $("s-qty").oninput = updateSalePreview;
+    $("s-price").oninput = updateSalePreview;
+    $("s-payment").onchange = (e) => $("s-credit-fields").classList.toggle("hidden", e.target.value !== "credito");
+
+    function updateSalePreview() {
+      const p = state.products.find(x => x.id === $("s-product").value);
+      if (!p) { $("s-preview-profit").textContent = "Selecciona un producto para ver la ganancia estimada."; return; }
+      const qty = Number($("s-qty").value || 1);
+      const price = Number($("s-price").value || 0);
+      const total = qty * price;
+      const profit = total - (qty * Number(p.costPrice));
+      $("s-preview-profit").innerHTML = `Total: <strong>${money(total)}</strong> · Ganancia estimada: <strong class="${profit >= 0 ? "text-emerald-600" : "text-rose-600"}">${money(profit)}</strong>`;
+    }
+
+    $("sale-form").onsubmit = async (e) => {
+      e.preventDefault();
+      const pid = $("s-product").value;
+      const p = state.products.find(x => x.id === pid);
+      if (!p) return showToast("Selecciona un producto válido");
+
+      const qty = Number($("s-qty").value);
+      if (qty > p.stock) return showToast(`Solo hay ${p.stock} unidad(es) en stock.`);
+
+      const unitPrice = Number($("s-price").value);
+      const totalAmount = qty * unitPrice;
+      const totalCost = qty * Number(p.costPrice);
+      const profit = totalAmount - totalCost;
+      const date = $("s-date").value;
+      const paymentMethod = $("s-payment").value;
+      const customerName = $("s-customer").value.trim();
+
+      if (paymentMethod === "credito" && !customerName) {
+        return showToast("Para ventas a crédito debes ingresar el nombre del cliente.");
+      }
+
+      try {
+        const newStock = Math.max(0, Number(p.stock) - qty);
+        await updateDoc(doc(db, "products", p.id), { stock: newStock });
+        await setDoc(doc(db, "public_catalog", p.id), { stock: newStock, updatedAt: Date.now() }, { merge: true });
+
+        const saleRef = await addDoc(collection(db, "sales"), {
+          productId: p.id, productName: p.name, category: p.category, size: p.size, color: p.color,
+          qty, unitCost: Number(p.costPrice), unitPrice, totalAmount, totalCost, profit,
+          paymentMethod, customerName: customerName || "Cliente General",
+          date, monthKey: date.slice(0, 7), createdAt: Date.now(), createdBy: state.user.email
+        });
+
+        if (paymentMethod === "credito") {
+          const adv = Number($("s-advance").value || 0);
+          const balance = Math.max(0, totalAmount - adv);
+          await addDoc(collection(db, "customer_debts"), {
+            customerName, customerPhone: $("s-phone").value.trim(),
+            concept: `${qty}x ${p.name} (${p.size})`,
+            totalAmount, paidAmount: adv, balance, date, monthKey: date.slice(0, 7),
+            saleId: saleRef.id,
+            payments: adv > 0 ? [{ amount: adv, date, note: "Anticipo inicial" }] : [],
+            status: balance <= 0 ? "paid" : "pending", createdAt: Date.now()
+          });
+        }
+
+        $("sale-form").reset();
+        $("s-date").value = todayStr();
+        $("s-credit-fields").classList.add("hidden");
+        $("s-preview-profit").textContent = "Selecciona un producto para ver la ganancia estimada.";
+        showToast("Venta registrada con éxito");
+      } catch (err) {
+        console.error(err);
+        showToast("Error al registrar venta: " + err.message);
+      }
+    };
+
+    window.__deleteSale = async (id) => {
+      if (!confirm("¿Eliminar este registro de venta?")) return;
+      await deleteDoc(doc(db, "sales", id));
+      showToast("Venta eliminada");
+    };
+
+    function renderSales() {
+      const sel = $("s-product");
+      const currentVal = sel.value;
+      const available = state.products.filter(p => Number(p.stock) > 0);
+      sel.innerHTML = `<option value="">Selecciona un producto...</option>` +
+        available.map(p => `<option value="${p.id}">${esc(p.name)} — Talla ${esc(p.size)} (${esc(p.color)}) | Stock: ${p.stock} | ${money(p.salePrice)}</option>`).join("");
+      if (available.some(x => x.id === currentVal)) sel.value = currentVal;
+
+      const tbody = $("sales-table");
+      if (!state.sales.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="px-4 py-8 text-center text-stone-400">Aún no hay ventas registradas.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = state.sales.map(s => `
+        <tr class="hover:bg-stone-50/60">
+          <td class="px-4 py-3 text-xs text-stone-500">${esc(s.date)}</td>
+          <td class="px-4 py-3">
+            <p class="font-medium text-stone-900">${s.qty}x ${esc(s.productName)}</p>
+            <p class="text-xs text-stone-500">${esc(s.size)} · ${esc(s.color)}</p>
+          </td>
+          <td class="px-4 py-3 text-xs">
+            <p class="text-stone-800">${esc(s.customerName)}</p>
+            <span class="inline-block px-2 py-0.5 rounded-full text-[10px] uppercase ${s.paymentMethod === "credito" ? "bg-amber-100 text-amber-800" : "bg-stone-100 text-stone-600"}">
+              ${esc(s.paymentMethod)}
+            </span>
+          </td>
+          <td class="px-4 py-3 text-right font-medium">${money(s.totalAmount)}</td>
+          <td class="px-4 py-3 text-right font-semibold ${s.profit >= 0 ? "text-emerald-600" : "text-rose-600"}">${money(s.profit)}</td>
+          <td class="px-4 py-3 text-right">
+            <button onclick="window.__deleteSale('${s.id}')" class="text-xs text-rose-500 hover:underline">Borrar</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    // ==================== CLIENTES Y DEUDAS ====================
+    $("btn-toggle-cdebt").onclick = () => $("cdebt-form").classList.toggle("hidden");
+    $("btn-toggle-bdebt").onclick = () => $("bdebt-form").classList.toggle("hidden");
+
+    $("cdebt-form").onsubmit = async (e) => {
+      e.preventDefault();
+      const amount = Number($("cd-amount").value);
+      const date = $("cd-date").value;
+      await addDoc(collection(db, "customer_debts"), {
+        customerName: $("cd-name").value.trim(),
+        customerPhone: $("cd-phone").value.trim(),
+        concept: $("cd-concept").value.trim(),
+        totalAmount: amount, paidAmount: 0, balance: amount,
+        date, monthKey: date.slice(0, 7), payments: [], status: "pending", createdAt: Date.now()
+      });
+      $("cdebt-form").reset();
+      $("cd-date").value = todayStr();
+      $("cdebt-form").classList.add("hidden");
+      showToast("Cuenta de cliente guardada");
+    };
+
+    $("bdebt-form").onsubmit = async (e) => {
+      e.preventDefault();
+      const amount = Number($("bd-amount").value);
+      const date = $("bd-date").value;
+      await addDoc(collection(db, "business_debts"), {
+        supplier: $("bd-supplier").value.trim(),
+        concept: $("bd-concept").value.trim(),
+        totalAmount: amount, paidAmount: 0, balance: amount,
+        date, dueDate: $("bd-due").value || "", monthKey: date.slice(0, 7),
+        payments: [], status: "pending", createdAt: Date.now()
+      });
+      $("bdebt-form").reset();
+      $("bd-date").value = todayStr();
+      $("bdebt-form").classList.add("hidden");
+      showToast("Deuda del negocio guardada");
+    };
+
+    window.__openPaymentModal = (type, id) => {
+      const list = type === "customer" ? state.customerDebts : state.businessDebts;
+      const item = list.find(x => x.id === id);
+      if (!item) return;
+      $("pm-type").value = type;
+      $("pm-id").value = id;
+      $("pm-title").textContent = type === "customer" ? "Registrar Abono de Cliente" : "Registrar Pago a Deuda";
+      $("pm-subtitle").textContent = `${type === "customer" ? item.customerName : item.supplier} — Saldo pendiente: ${money(item.balance)}`;
+      $("pm-amount").value = item.balance;
+      $("pm-amount").max = item.balance;
+      $("pm-date").value = todayStr();
+      $("pm-note").value = "";
+      $("payment-modal").classList.remove("hidden");
+    };
+    $("pm-cancel").onclick = () => $("payment-modal").classList.add("hidden");
+
+    $("payment-form").onsubmit = async (e) => {
+      e.preventDefault();
+      const type = $("pm-type").value;
+      const id = $("pm-id").value;
+      const colName = type === "customer" ? "customer_debts" : "business_debts";
+      const list = type === "customer" ? state.customerDebts : state.businessDebts;
+      const item = list.find(x => x.id === id);
+      if (!item) return;
+
+      const amt = Number($("pm-amount").value);
+      const date = $("pm-date").value;
+      const note = $("pm-note").value.trim();
+
+      const newPaid = Number(item.paidAmount || 0) + amt;
+      const newBalance = Math.max(0, Number(item.totalAmount) - newPaid);
+      const payments = [...(item.payments || []), { amount: amt, date, note }];
+
+      await updateDoc(doc(db, colName, id), {
+        paidAmount: newPaid, balance: newBalance, payments, status: newBalance <= 0.01 ? "paid" : "pending"
+      });
+      $("payment-modal").classList.add("hidden");
+      showToast("Abono registrado correctamente");
+    };
+
+    window.__deleteDebt = async (colName, id) => {
+      if (!confirm("¿Eliminar este registro?")) return;
+      await deleteDoc(doc(db, colName, id));
+      showToast("Registro eliminado");
+    };
+
+    function renderDebts() {
+      const cList = $("customers-list");
+      cList.innerHTML = !state.customerDebts.length
+        ? `<div class="col-span-full text-center py-10 text-sm text-stone-400">No hay clientes registrados con compras a crédito.</div>`
+        : state.customerDebts.map(d => {
+            const pct = Math.min(100, Math.round((Number(d.paidAmount || 0) / Number(d.totalAmount || 1)) * 100));
+            return `
+            <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-sm space-y-3">
+              <div class="flex justify-between items-start">
+                <div>
+                  <h4 class="font-display font-semibold">${esc(d.customerName)}</h4>
+                  <p class="text-xs text-stone-500">${esc(d.concept)} ${d.customerPhone ? `· ${esc(d.customerPhone)}` : ""}</p>
+                </div>
+                <span class="text-[10px] uppercase font-semibold px-2.5 py-1 rounded-full ${d.status === "paid" ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-800"}">
+                  ${d.status === "paid" ? "Liquidado" : "Pendiente"}
+                </span>
+              </div>
+              <div class="w-full bg-stone-100 h-2 rounded-full overflow-hidden">
+                <div class="bg-stone-900 h-full" style="width:${pct}%"></div>
+              </div>
+              <div class="flex justify-between text-xs text-stone-600">
+                <span>Total: <strong>${money(d.totalAmount)}</strong> · Pagado: ${money(d.paidAmount)}</span>
+                <span class="text-amber-700 font-bold">Debe: ${money(d.balance)}</span>
+              </div>
+              <div class="flex justify-between items-center pt-2 border-t border-stone-100 text-xs">
+                <span class="text-stone-400">${esc(d.date)}</span>
+                <div class="flex gap-3">
+                  ${d.status !== "paid" ? `<button onclick="window.__openPaymentModal('customer', '${d.id}')" class="px-3 py-1 rounded-lg bg-stone-900 text-white font-medium">+ Abonar</button>` : ""}
+                  <button onclick="window.__deleteDebt('customer_debts', '${d.id}')" class="text-rose-500 hover:underline">Borrar</button>
+                </div>
+              </div>
+            </div>`;
+          }).join("");
+
+      const bList = $("debts-list");
+      bList.innerHTML = !state.businessDebts.length
+        ? `<div class="col-span-full text-center py-10 text-sm text-stone-400">No hay deudas registradas del negocio.</div>`
+        : state.businessDebts.map(d => {
+            const pct = Math.min(100, Math.round((Number(d.paidAmount || 0) / Number(d.totalAmount || 1)) * 100));
+            return `
+            <div class="bg-white p-5 rounded-2xl border border-stone-200 shadow-sm space-y-3">
+              <div class="flex justify-between items-start">
+                <div>
+                  <h4 class="font-display font-semibold">${esc(d.supplier)}</h4>
+                  <p class="text-xs text-stone-500">${esc(d.concept)} ${d.dueDate ? `· Vence: ${esc(d.dueDate)}` : ""}</p>
+                </div>
+                <span class="text-[10px] uppercase font-semibold px-2.5 py-1 rounded-full ${d.status === "paid" ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"}">
+                  ${d.status === "paid" ? "Pagada" : "Por Pagar"}
+                </span>
+              </div>
+              <div class="w-full bg-stone-100 h-2 rounded-full overflow-hidden">
+                <div class="bg-rose-600 h-full" style="width:${pct}%"></div>
+              </div>
+              <div class="flex justify-between text-xs text-stone-600">
+                <span>Total: <strong>${money(d.totalAmount)}</strong> · Pagado: ${money(d.paidAmount)}</span>
+                <span class="text-rose-600 font-bold">Resta: ${money(d.balance)}</span>
+              </div>
+              <div class="flex justify-between items-center pt-2 border-t border-stone-100 text-xs">
+                <span class="text-stone-400">${esc(d.date)}</span>
+                <div class="flex gap-3">
+                  ${d.status !== "paid" ? `<button onclick="window.__openPaymentModal('business', '${d.id}')" class="px-3 py-1 rounded-lg bg-stone-900 text-white font-medium">+ Pagar</button>` : ""}
+                  <button onclick="window.__deleteDebt('business_debts', '${d.id}')" class="text-rose-500 hover:underline">Borrar</button>
+                </div>
+              </div>
+            </div>`;
+          }).join("");
+    }
+
+    // ==================== GASTOS ====================
+    $("expense-form").onsubmit = async (e) => {
+      e.preventDefault();
+      const date = $("e-date").value;
+      await addDoc(collection(db, "expenses"), {
+        description: $("e-desc").value.trim(),
+        category: $("e-cat").value,
+        amount: Number($("e-amount").value),
+        date, monthKey: date.slice(0, 7), createdAt: Date.now()
+      });
+      $("expense-form").reset();
+      $("e-date").value = todayStr();
+      showToast("Gasto registrado");
+    };
+
+    window.__deleteExpense = async (id) => {
+      if (!confirm("¿Eliminar este gasto?")) return;
+      await deleteDoc(doc(db, "expenses", id));
+      showToast("Gasto eliminado");
+    };
+
+    function renderExpenses() {
+      const tbody = $("expenses-table");
+      if (!state.expenses.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-8 text-center text-stone-400">No hay gastos registrados.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = state.expenses.map(e => `
+        <tr>
+          <td class="px-4 py-3 text-xs text-stone-500">${esc(e.date)}</td>
+          <td class="px-4 py-3 font-medium">${esc(e.description)}</td>
+          <td class="px-4 py-3 text-xs text-stone-500">${esc(e.category)}</td>
+          <td class="px-4 py-3 text-right font-semibold text-rose-600">${money(e.amount)}</td>
+          <td class="px-4 py-3 text-right"><button onclick="window.__deleteExpense('${e.id}')" class="text-xs text-rose-500 hover:underline">Borrar</button></td>
+        </tr>
+      `).join("");
+    }
+
+    // ==================== DASHBOARD Y REPORTE MENSUAL ====================
+    $("report-month").onchange = () => renderReport();
+    $("rep-type-filter").onchange = () => renderReport();
+
+    function computeMonthMetrics(monthKey) {
+      const mSales = state.sales.filter(s => (s.monthKey || (s.date || "").slice(0, 7)) === monthKey);
+      const mExpenses = state.expenses.filter(e => (e.monthKey || (e.date || "").slice(0, 7)) === monthKey);
+      const mPurchases = state.products.filter(p => (p.monthKey || (p.date || "").slice(0, 7)) === monthKey);
+
+      const salesTotal = mSales.reduce((a, b) => a + Number(b.totalAmount || 0), 0);
+      const costTotal = mSales.reduce((a, b) => a + Number(b.totalCost || 0), 0);
+      const grossProfit = salesTotal - costTotal;
+      const expensesTotal = mExpenses.reduce((a, b) => a + Number(b.amount || 0), 0);
+      const netProfit = grossProfit - expensesTotal;
+      const purchasesTotal = mPurchases.reduce((a, b) => a + (Number(b.costPrice || 0) * Number(b.initialQty ?? b.stock ?? 0)), 0);
+
+      let custPaid = 0, debtPaid = 0;
+      const movements = [];
+
+      mSales.forEach(s => movements.push({
+        date: s.date, type: "Venta",
+        detail: `${s.qty}x ${s.productName} (${s.paymentMethod}) — Ganancia: ${money(s.profit)}`,
+        amount: Number(s.totalAmount), sign: "+"
+      }));
+      mPurchases.forEach(p => movements.push({
+        date: p.date || "", type: "Compra",
+        detail: `${p.initialQty ?? p.stock}x ${p.name} (${p.size})`,
+        amount: Number(p.costPrice) * Number(p.initialQty ?? p.stock ?? 0), sign: "-"
+      }));
+      mExpenses.forEach(ex => movements.push({
+        date: ex.date, type: "Gasto",
+        detail: `${ex.description} (${ex.category})`,
+        amount: Number(ex.amount), sign: "-"
+      }));
+
+      state.customerDebts.forEach(cd => {
+        (cd.payments || []).forEach(pay => {
+          if ((pay.date || "").slice(0, 7) === monthKey) {
+            custPaid += Number(pay.amount || 0);
+            movements.push({
+              date: pay.date, type: "Cobro Cliente",
+              detail: `${cd.customerName} (${cd.concept})${pay.note ? " — " + pay.note : ""}`,
+              amount: Number(pay.amount), sign: "+"
+            });
+          }
+        });
+      });
+
+      state.businessDebts.forEach(bd => {
+        (bd.payments || []).forEach(pay => {
+          if ((pay.date || "").slice(0, 7) === monthKey) {
+            debtPaid += Number(pay.amount || 0);
+            movements.push({
+              date: pay.date, type: "Pago Deuda",
+              detail: `${bd.supplier} (${bd.concept})${pay.note ? " — " + pay.note : ""}`,
+              amount: Number(pay.amount), sign: "-"
+            });
+          }
+        });
+      });
+
+      movements.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+      return { salesTotal, costTotal, grossProfit, expensesTotal, netProfit, purchasesTotal, custPaid, debtPaid, movements };
+    }
+
+    function renderReport() {
+      const mKey = $("report-month").value || currentMonthStr();
+      const filter = $("rep-type-filter").value;
+      const m = computeMonthMetrics(mKey);
+
+      $("rep-sales").textContent = money(m.salesTotal);
+      $("rep-cost").textContent = money(m.costTotal);
+      $("rep-gross").textContent = money(m.grossProfit);
+      $("rep-expenses").textContent = money(m.expensesTotal);
+      $("rep-net").textContent = money(m.netProfit);
+      $("rep-purchases").textContent = money(m.purchasesTotal);
+      $("rep-cust-paid").textContent = money(m.custPaid);
+      $("rep-debt-paid").textContent = money(m.debtPaid);
+
+      const rows = filter === "all" ? m.movements : m.movements.filter(x => x.type === filter);
+      const tbody = $("report-table");
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="4" class="px-4 py-8 text-center text-stone-400">Sin movimientos en este periodo.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(r => `
+        <tr>
+          <td class="px-4 py-3 text-xs text-stone-500">${esc(r.date)}</td>
+          <td class="px-4 py-3 text-xs font-semibold">${esc(r.type)}</td>
+          <td class="px-4 py-3 text-sm text-stone-700">${esc(r.detail)}</td>
+          <td class="px-4 py-3 text-right font-semibold ${r.sign === "+" ? "text-emerald-600" : "text-rose-600"}">
+            ${r.sign}${money(r.amount)}
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    $("btn-export-csv").onclick = () => {
+      const mKey = $("report-month").value || currentMonthStr();
+      const m = computeMonthMetrics(mKey);
+      const lines = [
+        ["Reporte SneakersDB", mKey],
+        ["Ingresos Ventas", m.salesTotal],
+        ["Costo Vendido", m.costTotal],
+        ["Ganancia Bruta", m.grossProfit],
+        ["Gastos", m.expensesTotal],
+        ["Ganancia Real", m.netProfit],
+        [],
+        ["Fecha", "Tipo", "Detalle", "Monto"]
+      ];
+      m.movements.forEach(r => lines.push([r.date, r.type, `"${(r.detail || "").replace(/"/g, '""')}"`, r.sign === "-" ? -r.amount : r.amount]));
+      const csv = lines.map(l => l.join(",")).join("\n");
+      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `SneakersDB_Reporte_${mKey}.csv`;
+      a.click();
+    };
+
+    function renderDashboard() {
+      const m = computeMonthMetrics(currentMonthStr());
+      $("kpi-month-sales").textContent = money(m.salesTotal);
+      $("kpi-month-profit").textContent = `Ganancia real: ${money(m.netProfit)}`;
+
+      const totalPieces = state.products.reduce((a, p) => a + Number(p.stock || 0), 0);
+      const totalStockCost = state.products.reduce((a, p) => a + (Number(p.stock || 0) * Number(p.costPrice || 0)), 0);
+      $("kpi-stock-count").textContent = `${totalPieces} pzas`;
+      $("kpi-stock-value").textContent = `Costo invertido: ${money(totalStockCost)}`;
+
+      const pendingCust = state.customerDebts.filter(d => d.status !== "paid");
+      const totalRec = pendingCust.reduce((a, d) => a + Number(d.balance || 0), 0);
+      $("kpi-receivable").textContent = money(totalRec);
+      $("kpi-receivable-count").textContent = `${pendingCust.length} cuentas pendientes`;
+
+      const pendingBus = state.businessDebts.filter(d => d.status !== "paid");
+      const totalPay = pendingBus.reduce((a, d) => a + Number(d.balance || 0), 0);
+      $("kpi-payable").textContent = money(totalPay);
+      $("kpi-payable-count").textContent = `${pendingBus.length} créditos por pagar`;
+
+      $("dash-recent-sales").innerHTML = state.sales.slice(0, 5).map(s => `
+        <div class="flex justify-between items-center py-2 border-b border-stone-100 last:border-0">
+          <div>
+            <p class="font-medium text-stone-900">${s.qty}x ${esc(s.productName)}</p>
+            <p class="text-xs text-stone-400">${esc(s.date)} · ${esc(s.customerName)}</p>
+          </div>
+          <span class="font-semibold text-emerald-600">+${money(s.totalAmount)}</span>
+        </div>
+      `).join("") || `<p class="text-xs text-stone-400">Sin ventas recientes.</p>`;
+
+      const combinedDebts = [
+        ...pendingCust.map(c => ({ title: `Cobrar a ${c.customerName}`, sub: c.concept, amt: c.balance, color: "text-amber-600" })),
+        ...pendingBus.map(b => ({ title: `Pagar a ${b.supplier}`, sub: b.concept, amt: b.balance, color: "text-rose-600" }))
+      ].slice(0, 5);
+
+      $("dash-pending-debts").innerHTML = combinedDebts.map(d => `
+        <div class="flex justify-between items-center py-2 border-b border-stone-100 last:border-0">
+          <div>
+            <p class="font-medium text-stone-900">${esc(d.title)}</p>
+            <p class="text-xs text-stone-400">${esc(d.sub)}</p>
+          </div>
+          <span class="font-semibold ${d.color}">${money(d.amt)}</span>
+        </div>
+      `).join("") || `<p class="text-xs text-stone-400">Sin cuentas pendientes.</p>`;
+    }
+
+    // ==================== AJUSTES ====================
+    $("settings-form").onsubmit = async (e) => {
+      e.preventDefault();
+      await setDoc(doc(db, "public_settings", "store"), {
+        whatsapp: $("set-wa").value.trim()
+      }, { merge: true });
+      showToast("WhatsApp actualizado para el catálogo");
+    };
+
+    function renderAll() {
+      renderDashboard();
+      renderInventory();
+      renderSales();
+      renderDebts();
+      renderExpenses();
+      renderReport();
+    }
+  </script>
+</body>
+</html>
