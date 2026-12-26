@@ -39,9 +39,10 @@
 
         <div class="flex flex-wrap items-center gap-2">
           <div class="inline-flex bg-stone-200/70 p-1 rounded-full text-xs font-medium">
-            <button data-cat-filter="all" class="cat-filter-btn px-4 py-1.5 rounded-full bg-stone-900 text-white transition">Todos</button>
-            <button data-cat-filter="tenis" class="cat-filter-btn px-4 py-1.5 rounded-full text-stone-600 hover:text-stone-900 transition">Tenis</button>
-            <button data-cat-filter="ropa" class="cat-filter-btn px-4 py-1.5 rounded-full text-stone-600 hover:text-stone-900 transition">Ropa</button>
+            <button data-cat-filter="all" class="cat-filter-btn px-3.5 py-1.5 rounded-full bg-stone-900 text-white transition">Todos</button>
+            <button data-cat-filter="tenis" class="cat-filter-btn px-3.5 py-1.5 rounded-full text-stone-600 hover:text-stone-900 transition">Tenis</button>
+            <button data-cat-filter="ropa" class="cat-filter-btn px-3.5 py-1.5 rounded-full text-stone-600 hover:text-stone-900 transition">Ropa</button>
+            <button data-cat-filter="ofertas" class="cat-filter-btn px-3.5 py-1.5 rounded-full text-stone-600 hover:text-stone-900 transition">Ofertas</button>
           </div>
           <input id="cat-search" type="text" placeholder="Buscar modelo o talla..."
             class="text-xs px-4 py-2 rounded-full bg-white border border-stone-200 focus:outline-none focus:border-stone-900 w-full sm:w-48" />
@@ -74,7 +75,10 @@
         <img id="cm-img" src="" alt="" class="w-full h-full object-cover" />
         <div id="cm-noimg" class="hidden text-stone-400 text-xs uppercase tracking-widest">Sin Imagen</div>
         <button id="cm-close" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 text-stone-900 flex items-center justify-center shadow hover:bg-stone-900 hover:text-white transition">✕</button>
-        <span id="cm-cat" class="absolute top-3 left-3 text-[10px] uppercase tracking-widest font-semibold px-3 py-1 rounded-full bg-stone-900 text-white"></span>
+        <div class="absolute top-3 left-3 flex gap-1.5">
+          <span id="cm-cat" class="text-[10px] uppercase tracking-widest font-semibold px-3 py-1 rounded-full bg-stone-900 text-white"></span>
+          <span id="cm-offer-badge" class="hidden text-[10px] uppercase tracking-widest font-semibold px-3 py-1 rounded-full bg-rose-600 text-white">Oferta</span>
+        </div>
       </div>
       <div class="p-6">
         <div class="flex justify-between items-start gap-4">
@@ -82,7 +86,10 @@
             <h3 id="cm-name" class="font-display text-xl font-bold"></h3>
             <p id="cm-meta" class="text-sm text-stone-500 mt-1"></p>
           </div>
-          <p id="cm-price" class="font-display text-xl font-bold text-stone-900"></p>
+          <div class="text-right">
+            <p id="cm-old-price" class="hidden text-xs text-stone-400 line-through"></p>
+            <p id="cm-price" class="font-display text-xl font-bold text-stone-900"></p>
+          </div>
         </div>
         <div class="mt-6 flex gap-3">
           <a id="cm-wa" href="#" target="_blank" class="flex-1 text-center py-3 rounded-xl bg-stone-900 text-white text-sm font-medium hover:bg-stone-800 transition">
@@ -194,16 +201,21 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
           <div class="bg-white p-5 rounded-2xl border border-stone-200/80 shadow-sm">
             <p class="text-xs text-stone-500 uppercase tracking-wider">Ventas del Mes</p>
             <p id="kpi-month-sales" class="font-display text-2xl font-bold mt-1">$0.00</p>
             <p id="kpi-month-profit" class="text-xs text-emerald-600 mt-1 font-medium">Ganancia real: $0.00</p>
           </div>
+          <div class="bg-stone-900 text-white p-5 rounded-2xl shadow-sm">
+            <p class="text-xs text-stone-300 uppercase tracking-wider">Valor Costo Inventario</p>
+            <p id="kpi-stock-cost" class="font-display text-2xl font-bold mt-1">$0.00</p>
+            <p id="kpi-stock-cost-breakdown" class="text-xs text-stone-400 mt-1">Tenis: $0.00 · Ropa: $0.00</p>
+          </div>
           <div class="bg-white p-5 rounded-2xl border border-stone-200/80 shadow-sm">
             <p class="text-xs text-stone-500 uppercase tracking-wider">Inventario Activo</p>
             <p id="kpi-stock-count" class="font-display text-2xl font-bold mt-1">0 pzas</p>
-            <p id="kpi-stock-value" class="text-xs text-stone-500 mt-1">Costo invertido: $0.00</p>
+            <p id="kpi-stock-retail" class="text-xs text-stone-500 mt-1">Venta potencial: $0.00</p>
           </div>
           <div class="bg-white p-5 rounded-2xl border border-stone-200/80 shadow-sm">
             <p class="text-xs text-stone-500 uppercase tracking-wider">Clientes nos deben</p>
@@ -234,7 +246,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <h2 class="font-display text-2xl font-bold">Compras e Inventario</h2>
-            <p class="text-sm text-stone-500">Registra mercancía nueva (Tenis o Ropa) con su costo, precio de venta e imagen.</p>
+            <p class="text-sm text-stone-500">Registra mercancía nueva (Tenis o Ropa) con su costo, precio de venta, oferta e imagen.</p>
           </div>
           <button id="btn-toggle-purchase-form" class="px-4 py-2.5 rounded-xl bg-stone-900 text-white text-xs font-medium hover:bg-stone-800">
             + Registrar Compra
@@ -282,9 +294,14 @@
                 class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-stone-900" />
             </div>
             <div>
-              <label class="block text-xs font-medium text-stone-600 mb-1">Precio de Venta c/u ($) *</label>
+              <label class="block text-xs font-medium text-stone-600 mb-1">Precio de Venta Normal ($) *</label>
               <input id="p-price" type="number" step="0.01" min="0" required placeholder="2600"
                 class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-stone-900" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-rose-600 mb-1">Precio de Oferta / Rebaja (opcional)</label>
+              <input id="p-promo-price" type="number" step="0.01" min="0" placeholder="Ej. 2290 (dejar vacío si no hay)"
+                class="w-full px-3 py-2 rounded-xl border border-rose-200 bg-rose-50/30 text-sm focus:outline-none focus:border-rose-500" />
             </div>
             <div>
               <label class="block text-xs font-medium text-stone-600 mb-1">Fecha de compra *</label>
@@ -300,7 +317,7 @@
               </div>
               <input type="hidden" id="p-image-data" value="" />
             </div>
-            <div class="flex items-center pt-4">
+            <div class="flex items-center pt-2">
               <label class="flex items-center gap-2 text-xs font-medium text-stone-700 cursor-pointer">
                 <input id="p-visible" type="checkbox" checked class="rounded border-stone-300" />
                 Mostrar en Catálogo Público
@@ -340,6 +357,7 @@
           </select>
           <select id="inv-stock-filter" class="px-3 py-2 rounded-xl bg-white border border-stone-200 text-sm">
             <option value="available">En Stock</option>
+            <option value="ofertas">Solo en Oferta</option>
             <option value="all">Todos (incl. agotados)</option>
             <option value="out">Agotados</option>
           </select>
@@ -723,6 +741,8 @@
     const currentMonthStr = () => new Date().toISOString().slice(0, 7);
     const money = (n) => "$" + Number(n || 0).toLocaleString("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const esc = (str) => String(str ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    const hasOffer = (p) => Number(p.promoPrice || 0) > 0 && Number(p.promoPrice) < Number(p.salePrice ?? p.price ?? 0);
+    const effectivePrice = (p) => hasOffer(p) ? Number(p.promoPrice) : Number(p.salePrice ?? p.price ?? 0);
 
     function showToast(msg) {
       const t = $("toast");
@@ -797,7 +817,8 @@
       const search = state.catSearch.toLowerCase().trim();
       const items = state.publicCatalog.filter(item => {
         if (!item.active || Number(item.stock || 0) <= 0) return false;
-        if (state.catFilter !== "all" && item.category !== state.catFilter) return false;
+        if (state.catFilter === "ofertas" && !hasOffer(item)) return false;
+        if ((state.catFilter === "tenis" || state.catFilter === "ropa") && item.category !== state.catFilter) return false;
         if (search) {
           const haystack = `${item.name} ${item.size} ${item.color} ${item.category}`.toLowerCase();
           if (!haystack.includes(search)) return false;
@@ -814,7 +835,10 @@
       }
       $("catalog-empty").classList.add("hidden");
 
-      grid.innerHTML = items.map(item => `
+      grid.innerHTML = items.map(item => {
+        const onSale = hasOffer(item);
+        const pct = onSale ? Math.round((1 - Number(item.promoPrice) / Number(item.price)) * 100) : 0;
+        return `
         <article class="group cursor-pointer" onclick="window.__openCatalogModal('${item.id}')">
           <div class="relative aspect-[4/5] bg-stone-200/60 rounded-2xl overflow-hidden mb-3">
             ${item.image
@@ -824,31 +848,52 @@
             <span class="absolute top-3 left-3 text-[10px] uppercase tracking-widest font-semibold px-2.5 py-1 rounded-full bg-white/90 backdrop-blur text-stone-900">
               ${item.category === "tenis" ? "Tenis" : "Ropa"}
             </span>
+            ${onSale ? `<span class="absolute top-3 right-3 text-[10px] uppercase tracking-widest font-semibold px-2.5 py-1 rounded-full bg-rose-600 text-white">Oferta${pct > 0 ? ` -${pct}%` : ""}</span>` : ""}
           </div>
           <div class="flex justify-between items-start gap-2 px-1">
             <div>
               <h3 class="font-display font-semibold text-base text-stone-900 leading-snug">${esc(item.name)}</h3>
               <p class="text-xs text-stone-500 mt-0.5">Talla ${esc(item.size)} · ${esc(item.color)}</p>
             </div>
-            <span class="font-display font-semibold text-sm text-stone-900">${money(item.price)}</span>
+            <div class="text-right flex-shrink-0">
+              ${onSale
+                ? `<span class="block text-[11px] text-stone-400 line-through">${money(item.price)}</span>
+                   <span class="font-display font-bold text-sm text-rose-600">${money(item.promoPrice)}</span>`
+                : `<span class="font-display font-semibold text-sm text-stone-900">${money(item.price)}</span>`
+              }
+            </div>
           </div>
-        </article>
-      `).join("");
+        </article>`;
+      }).join("");
     }
 
     window.__openCatalogModal = (id) => {
       const item = state.publicCatalog.find(x => x.id === id);
       if (!item) return;
+      const onSale = hasOffer(item);
+      const finalPrice = effectivePrice(item);
+
       $("cm-img").src = item.image || "";
       $("cm-img").classList.toggle("hidden", !item.image);
       $("cm-noimg").classList.toggle("hidden", Boolean(item.image));
       $("cm-cat").textContent = item.category === "tenis" ? "Tenis" : "Ropa";
+      $("cm-offer-badge").classList.toggle("hidden", !onSale);
       $("cm-name").textContent = item.name;
       $("cm-meta").textContent = `Talla ${item.size} · Color ${item.color} · Disponibles: ${item.stock}`;
-      $("cm-price").textContent = money(item.price);
+
+      if (onSale) {
+        $("cm-old-price").textContent = money(item.price);
+        $("cm-old-price").classList.remove("hidden");
+        $("cm-price").textContent = money(finalPrice);
+        $("cm-price").className = "font-display text-xl font-bold text-rose-600";
+      } else {
+        $("cm-old-price").classList.add("hidden");
+        $("cm-price").textContent = money(finalPrice);
+        $("cm-price").className = "font-display text-xl font-bold text-stone-900";
+      }
 
       const waNum = (state.settings.whatsapp || "").replace(/\D/g, "");
-      const msg = encodeURIComponent(`Hola! Me interesa del catálogo de SneakersDB: *${item.name}* (Talla ${item.size}, ${item.color}) de ${money(item.price)}. ¿Sigue disponible?`);
+      const msg = encodeURIComponent(`Hola! Me interesa del catálogo de SneakersDB: *${item.name}* (Talla ${item.size}, ${item.color}) en ${money(finalPrice)}${onSale ? " (Oferta)" : ""}. ¿Sigue disponible?`);
       $("cm-wa").href = waNum ? `https://wa.me/${waNum}?text=${msg}` : `https://wa.me/?text=${msg}`;
       $("catalog-modal").classList.remove("hidden");
     };
@@ -861,7 +906,7 @@
         state.catFilter = btn.dataset.catFilter;
         document.querySelectorAll(".cat-filter-btn").forEach(b => {
           const active = b.dataset.catFilter === state.catFilter;
-          b.className = `cat-filter-btn px-4 py-1.5 rounded-full transition ${active ? "bg-stone-900 text-white" : "text-stone-600 hover:text-stone-900"}`;
+          b.className = `cat-filter-btn px-3.5 py-1.5 rounded-full transition ${active ? "bg-stone-900 text-white" : "text-stone-600 hover:text-stone-900"}`;
         });
         renderPublicCatalog();
       };
@@ -901,28 +946,33 @@
     $("btn-logout").onclick = () => signOut(auth);
 
     // ==================== LISTENERS EN TIEMPO REAL ====================
+    function onFsError(err) {
+      console.error(err);
+      showToast("Error de conexión con Firestore: " + err.message);
+    }
+
     function startRealtimeListeners() {
       unsubscribers.push(
         onSnapshot(query(collection(db, "products"), orderBy("createdAt", "desc")), (snap) => {
           state.products = snap.docs.map(d => ({ id: d.id, ...d.data() }));
           renderAll();
-        }),
+        }, onFsError),
         onSnapshot(query(collection(db, "sales"), orderBy("createdAt", "desc")), (snap) => {
           state.sales = snap.docs.map(d => ({ id: d.id, ...d.data() }));
           renderAll();
-        }),
+        }, onFsError),
         onSnapshot(query(collection(db, "customer_debts"), orderBy("createdAt", "desc")), (snap) => {
           state.customerDebts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
           renderAll();
-        }),
+        }, onFsError),
         onSnapshot(query(collection(db, "business_debts"), orderBy("createdAt", "desc")), (snap) => {
           state.businessDebts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
           renderAll();
-        }),
+        }, onFsError),
         onSnapshot(query(collection(db, "expenses"), orderBy("createdAt", "desc")), (snap) => {
           state.expenses = snap.docs.map(d => ({ id: d.id, ...d.data() }));
           renderAll();
-        }),
+        }, onFsError),
         onSnapshot(doc(db, "public_settings", "store"), (snap) => {
           if (snap.exists()) {
             state.settings = snap.data();
@@ -997,27 +1047,33 @@
       const qty = Number($("p-qty").value);
       const costPrice = Number($("p-cost").value);
       const salePrice = Number($("p-price").value);
+      const promoRaw = $("p-promo-price").value;
+      const promoPrice = promoRaw ? Number(promoRaw) : 0;
       const date = $("p-date").value;
       const image = $("p-image-data").value;
       const visible = $("p-visible").checked;
 
+      if (promoPrice > 0 && promoPrice >= salePrice) {
+        return showToast("El precio de oferta debe ser menor al precio de venta normal.");
+      }
+
       try {
         if (editId) {
           await updateDoc(doc(db, "products", editId), {
-            name, category, size, color, stock: qty, costPrice, salePrice, date, monthKey: date.slice(0, 7), image, visible
+            name, category, size, color, stock: qty, costPrice, salePrice, promoPrice, date, monthKey: date.slice(0, 7), image, visible
           });
           await setDoc(doc(db, "public_catalog", editId), {
-            name, category, size, color, price: salePrice, stock: qty, image, active: visible, updatedAt: Date.now()
+            name, category, size, color, price: salePrice, promoPrice, stock: qty, image, active: visible, updatedAt: Date.now()
           }, { merge: true });
           showToast("Producto actualizado");
         } else {
           const ref = await addDoc(collection(db, "products"), {
-            name, category, size, color, stock: qty, initialQty: qty, costPrice, salePrice,
+            name, category, size, color, stock: qty, initialQty: qty, costPrice, salePrice, promoPrice,
             date, monthKey: date.slice(0, 7), image, visible,
             createdAt: Date.now(), createdBy: state.user.email
           });
           await setDoc(doc(db, "public_catalog", ref.id), {
-            name, category, size, color, price: salePrice, stock: qty, image, active: visible, updatedAt: Date.now()
+            name, category, size, color, price: salePrice, promoPrice, stock: qty, image, active: visible, updatedAt: Date.now()
           });
 
           if ($("p-is-credit").checked) {
@@ -1054,6 +1110,7 @@
       $("p-qty").value = p.stock;
       $("p-cost").value = p.costPrice;
       $("p-price").value = p.salePrice;
+      $("p-promo-price").value = p.promoPrice > 0 ? p.promoPrice : "";
       $("p-date").value = p.date || todayStr();
       $("p-visible").checked = p.visible !== false;
       $("p-image-data").value = p.image || "";
@@ -1087,6 +1144,7 @@
       const list = state.products.filter(p => {
         if (cat !== "all" && p.category !== cat) return false;
         if (stockF === "available" && Number(p.stock) <= 0) return false;
+        if (stockF === "ofertas" && (!hasOffer(p) || Number(p.stock) <= 0)) return false;
         if (stockF === "out" && Number(p.stock) > 0) return false;
         if (q && !`${p.name} ${p.size} ${p.color}`.toLowerCase().includes(q)) return false;
         return true;
@@ -1098,7 +1156,9 @@
         return;
       }
 
-      grid.innerHTML = list.map(p => `
+      grid.innerHTML = list.map(p => {
+        const onSale = hasOffer(p);
+        return `
         <div class="bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-sm flex flex-col">
           <div class="flex gap-3 p-4">
             <div class="w-20 h-20 rounded-xl bg-stone-100 flex-shrink-0 overflow-hidden flex items-center justify-center">
@@ -1106,18 +1166,21 @@
             </div>
             <div class="flex-1 min-w-0">
               <div class="flex items-center justify-between gap-1">
-                <span class="text-[10px] uppercase tracking-wider font-semibold px-2 py-0.5 rounded-full ${p.category === "tenis" ? "bg-stone-900 text-white" : "bg-stone-200 text-stone-800"}">
-                  ${p.category}
-                </span>
+                <div class="flex items-center gap-1">
+                  <span class="text-[10px] uppercase tracking-wider font-semibold px-2 py-0.5 rounded-full ${p.category === "tenis" ? "bg-stone-900 text-white" : "bg-stone-200 text-stone-800"}">
+                    ${p.category}
+                  </span>
+                  ${onSale ? `<span class="text-[10px] uppercase tracking-wider font-semibold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">Oferta</span>` : ""}
+                </div>
                 <span class="text-xs font-semibold ${p.stock > 0 ? "text-emerald-600" : "text-rose-500"}">
                   ${p.stock > 0 ? `Stock: ${p.stock}` : "Agotado"}
                 </span>
               </div>
               <h4 class="font-display font-semibold text-sm truncate mt-1">${esc(p.name)}</h4>
               <p class="text-xs text-stone-500">Talla ${esc(p.size)} · ${esc(p.color)}</p>
-              <div class="flex gap-3 mt-1.5 text-xs">
+              <div class="flex flex-wrap gap-x-3 gap-y-0.5 mt-1.5 text-xs">
                 <span class="text-stone-500">Costo: <strong>${money(p.costPrice)}</strong></span>
-                <span class="text-stone-900">Venta: <strong>${money(p.salePrice)}</strong></span>
+                <span class="text-stone-900">Venta: ${onSale ? `<span class="line-through text-stone-400">${money(p.salePrice)}</span> <strong class="text-rose-600">${money(p.promoPrice)}</strong>` : `<strong>${money(p.salePrice)}</strong>`}</span>
               </div>
             </div>
           </div>
@@ -1128,15 +1191,15 @@
               <button onclick="window.__deleteProduct('${p.id}')" class="text-rose-600 hover:underline">Eliminar</button>
             </div>
           </div>
-        </div>
-      `).join("");
+        </div>`;
+      }).join("");
     }
 
     // ==================== VENTAS ====================
     $("s-product").onchange = (e) => {
       const p = state.products.find(x => x.id === e.target.value);
       if (p) {
-        $("s-price").value = p.salePrice;
+        $("s-price").value = effectivePrice(p);
         $("s-qty").max = p.stock;
       }
       updateSalePreview();
@@ -1223,7 +1286,7 @@
       const currentVal = sel.value;
       const available = state.products.filter(p => Number(p.stock) > 0);
       sel.innerHTML = `<option value="">Selecciona un producto...</option>` +
-        available.map(p => `<option value="${p.id}">${esc(p.name)} — Talla ${esc(p.size)} (${esc(p.color)}) | Stock: ${p.stock} | ${money(p.salePrice)}</option>`).join("");
+        available.map(p => `<option value="${p.id}">${esc(p.name)} — Talla ${esc(p.size)} (${esc(p.color)}) | Stock: ${p.stock} | ${money(effectivePrice(p))}${hasOffer(p) ? " (OFERTA)" : ""}</option>`).join("");
       if (available.some(x => x.id === currentVal)) sel.value = currentVal;
 
       const tbody = $("sales-table");
@@ -1260,36 +1323,40 @@
 
     $("cdebt-form").onsubmit = async (e) => {
       e.preventDefault();
-      const amount = Number($("cd-amount").value);
-      const date = $("cd-date").value;
-      await addDoc(collection(db, "customer_debts"), {
-        customerName: $("cd-name").value.trim(),
-        customerPhone: $("cd-phone").value.trim(),
-        concept: $("cd-concept").value.trim(),
-        totalAmount: amount, paidAmount: 0, balance: amount,
-        date, monthKey: date.slice(0, 7), payments: [], status: "pending", createdAt: Date.now()
-      });
-      $("cdebt-form").reset();
-      $("cd-date").value = todayStr();
-      $("cdebt-form").classList.add("hidden");
-      showToast("Cuenta de cliente guardada");
+      try {
+        const amount = Number($("cd-amount").value);
+        const date = $("cd-date").value;
+        await addDoc(collection(db, "customer_debts"), {
+          customerName: $("cd-name").value.trim(),
+          customerPhone: $("cd-phone").value.trim(),
+          concept: $("cd-concept").value.trim(),
+          totalAmount: amount, paidAmount: 0, balance: amount,
+          date, monthKey: date.slice(0, 7), payments: [], status: "pending", createdAt: Date.now()
+        });
+        $("cdebt-form").reset();
+        $("cd-date").value = todayStr();
+        $("cdebt-form").classList.add("hidden");
+        showToast("Cuenta de cliente guardada");
+      } catch (err) { showToast("Error: " + err.message); }
     };
 
     $("bdebt-form").onsubmit = async (e) => {
       e.preventDefault();
-      const amount = Number($("bd-amount").value);
-      const date = $("bd-date").value;
-      await addDoc(collection(db, "business_debts"), {
-        supplier: $("bd-supplier").value.trim(),
-        concept: $("bd-concept").value.trim(),
-        totalAmount: amount, paidAmount: 0, balance: amount,
-        date, dueDate: $("bd-due").value || "", monthKey: date.slice(0, 7),
-        payments: [], status: "pending", createdAt: Date.now()
-      });
-      $("bdebt-form").reset();
-      $("bd-date").value = todayStr();
-      $("bdebt-form").classList.add("hidden");
-      showToast("Deuda del negocio guardada");
+      try {
+        const amount = Number($("bd-amount").value);
+        const date = $("bd-date").value;
+        await addDoc(collection(db, "business_debts"), {
+          supplier: $("bd-supplier").value.trim(),
+          concept: $("bd-concept").value.trim(),
+          totalAmount: amount, paidAmount: 0, balance: amount,
+          date, dueDate: $("bd-due").value || "", monthKey: date.slice(0, 7),
+          payments: [], status: "pending", createdAt: Date.now()
+        });
+        $("bdebt-form").reset();
+        $("bd-date").value = todayStr();
+        $("bdebt-form").classList.add("hidden");
+        showToast("Deuda del negocio guardada");
+      } catch (err) { showToast("Error: " + err.message); }
     };
 
     window.__openPaymentModal = (type, id) => {
@@ -1317,19 +1384,21 @@
       const item = list.find(x => x.id === id);
       if (!item) return;
 
-      const amt = Number($("pm-amount").value);
-      const date = $("pm-date").value;
-      const note = $("pm-note").value.trim();
+      try {
+        const amt = Number($("pm-amount").value);
+        const date = $("pm-date").value;
+        const note = $("pm-note").value.trim();
 
-      const newPaid = Number(item.paidAmount || 0) + amt;
-      const newBalance = Math.max(0, Number(item.totalAmount) - newPaid);
-      const payments = [...(item.payments || []), { amount: amt, date, note }];
+        const newPaid = Number(item.paidAmount || 0) + amt;
+        const newBalance = Math.max(0, Number(item.totalAmount) - newPaid);
+        const payments = [...(item.payments || []), { amount: amt, date, note }];
 
-      await updateDoc(doc(db, colName, id), {
-        paidAmount: newPaid, balance: newBalance, payments, status: newBalance <= 0.01 ? "paid" : "pending"
-      });
-      $("payment-modal").classList.add("hidden");
-      showToast("Abono registrado correctamente");
+        await updateDoc(doc(db, colName, id), {
+          paidAmount: newPaid, balance: newBalance, payments, status: newBalance <= 0.01 ? "paid" : "pending"
+        });
+        $("payment-modal").classList.add("hidden");
+        showToast("Abono registrado correctamente");
+      } catch (err) { showToast("Error: " + err.message); }
     };
 
     window.__deleteDebt = async (colName, id) => {
@@ -1409,16 +1478,18 @@
     // ==================== GASTOS ====================
     $("expense-form").onsubmit = async (e) => {
       e.preventDefault();
-      const date = $("e-date").value;
-      await addDoc(collection(db, "expenses"), {
-        description: $("e-desc").value.trim(),
-        category: $("e-cat").value,
-        amount: Number($("e-amount").value),
-        date, monthKey: date.slice(0, 7), createdAt: Date.now()
-      });
-      $("expense-form").reset();
-      $("e-date").value = todayStr();
-      showToast("Gasto registrado");
+      try {
+        const date = $("e-date").value;
+        await addDoc(collection(db, "expenses"), {
+          description: $("e-desc").value.trim(),
+          category: $("e-cat").value,
+          amount: Number($("e-amount").value),
+          date, monthKey: date.slice(0, 7), createdAt: Date.now()
+        });
+        $("expense-form").reset();
+        $("e-date").value = todayStr();
+        showToast("Gasto registrado");
+      } catch (err) { showToast("Error: " + err.message); }
     };
 
     window.__deleteExpense = async (id) => {
@@ -1569,10 +1640,17 @@
       $("kpi-month-sales").textContent = money(m.salesTotal);
       $("kpi-month-profit").textContent = `Ganancia real: ${money(m.netProfit)}`;
 
-      const totalPieces = state.products.reduce((a, p) => a + Number(p.stock || 0), 0);
-      const totalStockCost = state.products.reduce((a, p) => a + (Number(p.stock || 0) * Number(p.costPrice || 0)), 0);
+      const activeProducts = state.products.filter(p => Number(p.stock || 0) > 0);
+      const totalPieces = activeProducts.reduce((a, p) => a + Number(p.stock || 0), 0);
+      const totalStockCost = activeProducts.reduce((a, p) => a + (Number(p.stock || 0) * Number(p.costPrice || 0)), 0);
+      const tenisCost = activeProducts.filter(p => p.category === "tenis").reduce((a, p) => a + (Number(p.stock || 0) * Number(p.costPrice || 0)), 0);
+      const ropaCost = activeProducts.filter(p => p.category === "ropa").reduce((a, p) => a + (Number(p.stock || 0) * Number(p.costPrice || 0)), 0);
+      const totalStockRetail = activeProducts.reduce((a, p) => a + (Number(p.stock || 0) * effectivePrice(p)), 0);
+
+      $("kpi-stock-cost").textContent = money(totalStockCost);
+      $("kpi-stock-cost-breakdown").textContent = `Tenis: ${money(tenisCost)} · Ropa: ${money(ropaCost)}`;
       $("kpi-stock-count").textContent = `${totalPieces} pzas`;
-      $("kpi-stock-value").textContent = `Costo invertido: ${money(totalStockCost)}`;
+      $("kpi-stock-retail").textContent = `Venta potencial: ${money(totalStockRetail)}`;
 
       const pendingCust = state.customerDebts.filter(d => d.status !== "paid");
       const totalRec = pendingCust.reduce((a, d) => a + Number(d.balance || 0), 0);
@@ -1613,10 +1691,12 @@
     // ==================== AJUSTES ====================
     $("settings-form").onsubmit = async (e) => {
       e.preventDefault();
-      await setDoc(doc(db, "public_settings", "store"), {
-        whatsapp: $("set-wa").value.trim()
-      }, { merge: true });
-      showToast("WhatsApp actualizado para el catálogo");
+      try {
+        await setDoc(doc(db, "public_settings", "store"), {
+          whatsapp: $("set-wa").value.trim()
+        }, { merge: true });
+        showToast("WhatsApp actualizado para el catálogo");
+      } catch (err) { showToast("Error: " + err.message); }
     };
 
     function renderAll() {
