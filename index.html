@@ -26,26 +26,37 @@
   <!-- ==================== VISTA DE CATÁLOGO PÚBLICO (?catalogo=1) ==================== -->
   <div id="catalog-view" class="hidden min-h-screen bg-[#fafaf9] text-stone-900">
     <header class="sticky top-0 z-30 bg-[#fafaf9]/90 backdrop-blur-md border-b border-stone-200/80">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div class="flex items-center justify-between gap-4">
-          <div>
-            <h1 class="font-display text-2xl tracking-tight font-bold uppercase">SneakersDB</h1>
-            <p class="text-xs tracking-widest uppercase text-stone-400">Curated Sneakers & Streetwear</p>
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div class="flex items-center justify-between gap-4">
+            <div>
+              <h1 class="font-display text-2xl tracking-tight font-bold uppercase">SneakersDB</h1>
+              <p class="text-xs tracking-widest uppercase text-stone-400">Curated Sneakers & Streetwear</p>
+            </div>
+            <button id="btn-back-admin" class="hidden text-xs px-3.5 py-1.5 rounded-full bg-stone-900 text-white hover:bg-stone-700 transition">
+              ← Volver al Panel
+            </button>
           </div>
-          <button id="btn-back-admin" class="hidden text-xs px-3.5 py-1.5 rounded-full bg-stone-900 text-white hover:bg-stone-700 transition">
-            ← Volver al Panel
-          </button>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="cat-style-filter" class="text-xs px-3.5 py-2 rounded-full bg-white border border-stone-200 text-stone-700 focus:outline-none focus:border-stone-900">
+              <option value="all">Todo estilo</option>
+              <option value="casual">Casual</option>
+              <option value="deportivo">Deportivo</option>
+            </select>
+            <input id="cat-search" type="text" placeholder="Buscar modelo o talla..."
+              class="text-xs px-4 py-2 rounded-full bg-white border border-stone-200 focus:outline-none focus:border-stone-900 flex-1 sm:w-52" />
+          </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2">
-          <div class="inline-flex bg-stone-200/70 p-1 rounded-full text-xs font-medium">
-            <button data-cat-filter="all" class="cat-filter-btn px-3.5 py-1.5 rounded-full bg-stone-900 text-white transition">Todos</button>
-            <button data-cat-filter="tenis" class="cat-filter-btn px-3.5 py-1.5 rounded-full text-stone-600 hover:text-stone-900 transition">Tenis</button>
-            <button data-cat-filter="ropa" class="cat-filter-btn px-3.5 py-1.5 rounded-full text-stone-600 hover:text-stone-900 transition">Ropa</button>
-            <button data-cat-filter="ofertas" class="cat-filter-btn px-3.5 py-1.5 rounded-full text-stone-600 hover:text-stone-900 transition">Ofertas</button>
-          </div>
-          <input id="cat-search" type="text" placeholder="Buscar modelo o talla..."
-            class="text-xs px-4 py-2 rounded-full bg-white border border-stone-200 focus:outline-none focus:border-stone-900 w-full sm:w-48" />
+        <!-- Categorías por Tipo + Género -->
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs font-medium">
+          <button data-cat-filter="all" class="cat-filter-btn whitespace-nowrap px-3.5 py-1.5 rounded-full bg-stone-900 text-white transition">Todos</button>
+          <button data-cat-filter="tenis-hombre" class="cat-filter-btn whitespace-nowrap px-3.5 py-1.5 rounded-full bg-stone-200/70 text-stone-600 hover:text-stone-900 transition">Tenis Hombre</button>
+          <button data-cat-filter="tenis-mujer" class="cat-filter-btn whitespace-nowrap px-3.5 py-1.5 rounded-full bg-stone-200/70 text-stone-600 hover:text-stone-900 transition">Tenis Mujer</button>
+          <button data-cat-filter="ropa-hombre" class="cat-filter-btn whitespace-nowrap px-3.5 py-1.5 rounded-full bg-stone-200/70 text-stone-600 hover:text-stone-900 transition">Ropa Hombre</button>
+          <button data-cat-filter="ropa-mujer" class="cat-filter-btn whitespace-nowrap px-3.5 py-1.5 rounded-full bg-stone-200/70 text-stone-600 hover:text-stone-900 transition">Ropa Mujer</button>
+          <button data-cat-filter="ofertas" class="cat-filter-btn whitespace-nowrap px-3.5 py-1.5 rounded-full bg-rose-100 text-rose-700 hover:bg-rose-200 transition">Ofertas</button>
         </div>
       </div>
     </header>
@@ -75,8 +86,9 @@
         <img id="cm-img" src="" alt="" class="w-full h-full object-cover" />
         <div id="cm-noimg" class="hidden text-stone-400 text-xs uppercase tracking-widest">Sin Imagen</div>
         <button id="cm-close" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 text-stone-900 flex items-center justify-center shadow hover:bg-stone-900 hover:text-white transition">✕</button>
-        <div class="absolute top-3 left-3 flex gap-1.5">
+        <div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
           <span id="cm-cat" class="text-[10px] uppercase tracking-widest font-semibold px-3 py-1 rounded-full bg-stone-900 text-white"></span>
+          <span id="cm-style" class="hidden text-[10px] uppercase tracking-widest font-semibold px-3 py-1 rounded-full bg-white/90 text-stone-900"></span>
           <span id="cm-offer-badge" class="hidden text-[10px] uppercase tracking-widest font-semibold px-3 py-1 rounded-full bg-rose-600 text-white">Oferta</span>
         </div>
       </div>
@@ -246,7 +258,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <h2 class="font-display text-2xl font-bold">Compras e Inventario</h2>
-            <p class="text-sm text-stone-500">Registra mercancía nueva (Tenis o Ropa) con su costo, precio de venta, oferta e imagen.</p>
+            <p class="text-sm text-stone-500">Registra mercancía nueva (Tenis o Ropa, Casual o Deportivo, Hombre o Mujer) con su costo, oferta e imagen.</p>
           </div>
           <button id="btn-toggle-purchase-form" class="px-4 py-2.5 rounded-xl bg-stone-900 text-white text-xs font-medium hover:bg-stone-800">
             + Registrar Compra
@@ -267,10 +279,27 @@
                 class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm focus:outline-none focus:border-stone-900" />
             </div>
             <div>
-              <label class="block text-xs font-medium text-stone-600 mb-1">Categoría *</label>
+              <label class="block text-xs font-medium text-stone-600 mb-1">Tipo de Producto *</label>
               <select id="p-category" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm bg-white focus:outline-none focus:border-stone-900">
                 <option value="tenis">Tenis</option>
                 <option value="ropa">Ropa</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-stone-600 mb-1">Género *</label>
+              <select id="p-gender" required class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm bg-white focus:outline-none focus:border-stone-900">
+                <option value="">Selecciona...</option>
+                <option value="hombre">Hombre</option>
+                <option value="mujer">Mujer</option>
+                <option value="unisex">Unisex (Ambos)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-stone-600 mb-1">Estilo *</label>
+              <select id="p-style" required class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm bg-white focus:outline-none focus:border-stone-900">
+                <option value="">Selecciona...</option>
+                <option value="casual">Casual</option>
+                <option value="deportivo">Deportivo</option>
               </select>
             </div>
             <div>
@@ -317,7 +346,7 @@
               </div>
               <input type="hidden" id="p-image-data" value="" />
             </div>
-            <div class="flex items-center pt-2">
+            <div class="flex items-center pt-2 sm:col-span-2">
               <label class="flex items-center gap-2 text-xs font-medium text-stone-700 cursor-pointer">
                 <input id="p-visible" type="checkbox" checked class="rounded border-stone-300" />
                 Mostrar en Catálogo Público
@@ -347,13 +376,24 @@
           </div>
         </form>
 
-        <div class="flex flex-wrap items-center gap-3">
+        <div class="flex flex-wrap items-center gap-2.5">
           <input id="inv-search" type="text" placeholder="Buscar modelo, talla o color..."
-            class="px-4 py-2 rounded-xl bg-white border border-stone-200 text-sm w-full sm:w-64 focus:outline-none focus:border-stone-900" />
+            class="px-4 py-2 rounded-xl bg-white border border-stone-200 text-sm w-full sm:w-56 focus:outline-none focus:border-stone-900" />
           <select id="inv-cat-filter" class="px-3 py-2 rounded-xl bg-white border border-stone-200 text-sm">
-            <option value="all">Todas las categorías</option>
+            <option value="all">Tenis y Ropa</option>
             <option value="tenis">Solo Tenis</option>
             <option value="ropa">Solo Ropa</option>
+          </select>
+          <select id="inv-gender-filter" class="px-3 py-2 rounded-xl bg-white border border-stone-200 text-sm">
+            <option value="all">Todo género</option>
+            <option value="hombre">Hombre</option>
+            <option value="mujer">Mujer</option>
+            <option value="unisex">Unisex</option>
+          </select>
+          <select id="inv-style-filter" class="px-3 py-2 rounded-xl bg-white border border-stone-200 text-sm">
+            <option value="all">Todo estilo</option>
+            <option value="casual">Casual</option>
+            <option value="deportivo">Deportivo</option>
           </select>
           <select id="inv-stock-filter" class="px-3 py-2 rounded-xl bg-white border border-stone-200 text-sm">
             <option value="available">En Stock</option>
@@ -644,7 +684,7 @@
 
         <div class="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm space-y-4 max-w-2xl">
           <h3 class="font-display font-semibold">Enlace Público para Clientes</h3>
-          <p class="text-xs text-stone-500">Comparte este enlace en Instagram, TikTok o WhatsApp. Tus clientes verán únicamente los productos disponibles (Tenis y Ropa) sin ver costos ni datos privados.</p>
+          <p class="text-xs text-stone-500">Comparte este enlace en Instagram, TikTok o WhatsApp. Tus clientes verán el catálogo separado por Tenis Hombre, Tenis Mujer, Ropa Hombre, Ropa Mujer y Ofertas.</p>
           <div class="flex flex-col sm:flex-row gap-2">
             <input id="catalog-share-url" type="text" readonly class="flex-1 px-3 py-2 rounded-xl bg-stone-50 border border-stone-200 text-xs text-stone-700" />
             <button id="btn-copy-url-2" class="px-4 py-2 rounded-xl bg-stone-900 text-white text-xs font-medium hover:bg-stone-800">Copiar Enlace</button>
@@ -731,6 +771,7 @@
       publicCatalog: [],
       settings: { whatsapp: "" },
       catFilter: "all",
+      catStyleFilter: "all",
       catSearch: ""
     };
 
@@ -743,6 +784,8 @@
     const esc = (str) => String(str ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
     const hasOffer = (p) => Number(p.promoPrice || 0) > 0 && Number(p.promoPrice) < Number(p.salePrice ?? p.price ?? 0);
     const effectivePrice = (p) => hasOffer(p) ? Number(p.promoPrice) : Number(p.salePrice ?? p.price ?? 0);
+    const genderLabel = (g) => g === "hombre" ? "Hombre" : g === "mujer" ? "Mujer" : g === "unisex" ? "Unisex" : "";
+    const styleLabel = (s) => s === "casual" ? "Casual" : s === "deportivo" ? "Deportivo" : "";
 
     function showToast(msg) {
       const t = $("toast");
@@ -818,9 +861,13 @@
       const items = state.publicCatalog.filter(item => {
         if (!item.active || Number(item.stock || 0) <= 0) return false;
         if (state.catFilter === "ofertas" && !hasOffer(item)) return false;
-        if ((state.catFilter === "tenis" || state.catFilter === "ropa") && item.category !== state.catFilter) return false;
+        if (state.catFilter === "tenis-hombre" && !(item.category === "tenis" && (item.gender === "hombre" || item.gender === "unisex"))) return false;
+        if (state.catFilter === "tenis-mujer" && !(item.category === "tenis" && (item.gender === "mujer" || item.gender === "unisex"))) return false;
+        if (state.catFilter === "ropa-hombre" && !(item.category === "ropa" && (item.gender === "hombre" || item.gender === "unisex"))) return false;
+        if (state.catFilter === "ropa-mujer" && !(item.category === "ropa" && (item.gender === "mujer" || item.gender === "unisex"))) return false;
+        if (state.catStyleFilter !== "all" && item.style !== state.catStyleFilter) return false;
         if (search) {
-          const haystack = `${item.name} ${item.size} ${item.color} ${item.category}`.toLowerCase();
+          const haystack = `${item.name} ${item.size} ${item.color} ${item.category} ${item.gender || ""} ${item.style || ""}`.toLowerCase();
           if (!haystack.includes(search)) return false;
         }
         return true;
@@ -838,6 +885,9 @@
       grid.innerHTML = items.map(item => {
         const onSale = hasOffer(item);
         const pct = onSale ? Math.round((1 - Number(item.promoPrice) / Number(item.price)) * 100) : 0;
+        const gLabel = genderLabel(item.gender);
+        const sLabel = styleLabel(item.style);
+        const catText = `${item.category === "tenis" ? "Tenis" : "Ropa"}${gLabel ? ` · ${gLabel}` : ""}`;
         return `
         <article class="group cursor-pointer" onclick="window.__openCatalogModal('${item.id}')">
           <div class="relative aspect-[4/5] bg-stone-200/60 rounded-2xl overflow-hidden mb-3">
@@ -846,14 +896,14 @@
               : `<div class="w-full h-full flex items-center justify-center text-stone-400 text-xs uppercase tracking-widest">Sin Imagen</div>`
             }
             <span class="absolute top-3 left-3 text-[10px] uppercase tracking-widest font-semibold px-2.5 py-1 rounded-full bg-white/90 backdrop-blur text-stone-900">
-              ${item.category === "tenis" ? "Tenis" : "Ropa"}
+              ${esc(catText)}
             </span>
             ${onSale ? `<span class="absolute top-3 right-3 text-[10px] uppercase tracking-widest font-semibold px-2.5 py-1 rounded-full bg-rose-600 text-white">Oferta${pct > 0 ? ` -${pct}%` : ""}</span>` : ""}
           </div>
           <div class="flex justify-between items-start gap-2 px-1">
             <div>
               <h3 class="font-display font-semibold text-base text-stone-900 leading-snug">${esc(item.name)}</h3>
-              <p class="text-xs text-stone-500 mt-0.5">Talla ${esc(item.size)} · ${esc(item.color)}</p>
+              <p class="text-xs text-stone-500 mt-0.5">Talla ${esc(item.size)} · ${esc(item.color)}${sLabel ? ` · ${esc(sLabel)}` : ""}</p>
             </div>
             <div class="text-right flex-shrink-0">
               ${onSale
@@ -872,14 +922,22 @@
       if (!item) return;
       const onSale = hasOffer(item);
       const finalPrice = effectivePrice(item);
+      const gLabel = genderLabel(item.gender);
+      const sLabel = styleLabel(item.style);
 
       $("cm-img").src = item.image || "";
       $("cm-img").classList.toggle("hidden", !item.image);
       $("cm-noimg").classList.toggle("hidden", Boolean(item.image));
-      $("cm-cat").textContent = item.category === "tenis" ? "Tenis" : "Ropa";
+      $("cm-cat").textContent = `${item.category === "tenis" ? "Tenis" : "Ropa"}${gLabel ? ` · ${gLabel}` : ""}`;
+      if (sLabel) {
+        $("cm-style").textContent = sLabel;
+        $("cm-style").classList.remove("hidden");
+      } else {
+        $("cm-style").classList.add("hidden");
+      }
       $("cm-offer-badge").classList.toggle("hidden", !onSale);
       $("cm-name").textContent = item.name;
-      $("cm-meta").textContent = `Talla ${item.size} · Color ${item.color} · Disponibles: ${item.stock}`;
+      $("cm-meta").textContent = `Talla ${item.size} · Color ${item.color}${sLabel ? ` · ${sLabel}` : ""} · Disponibles: ${item.stock}`;
 
       if (onSale) {
         $("cm-old-price").textContent = money(item.price);
@@ -893,7 +951,13 @@
       }
 
       const waNum = (state.settings.whatsapp || "").replace(/\D/g, "");
-      const msg = encodeURIComponent(`Hola! Me interesa del catálogo de SneakersDB: *${item.name}* (Talla ${item.size}, ${item.color}) en ${money(finalPrice)}${onSale ? " (Oferta)" : ""}. ¿Sigue disponible?`);
+      const details = [
+        `Talla ${item.size}`,
+        item.color,
+        gLabel,
+        sLabel
+      ].filter(Boolean).join(", ");
+      const msg = encodeURIComponent(`Hola! Me interesa del catálogo de SneakersDB: *${item.name}* (${details}) en ${money(finalPrice)}${onSale ? " (Oferta)" : ""}. ¿Sigue disponible?`);
       $("cm-wa").href = waNum ? `https://wa.me/${waNum}?text=${msg}` : `https://wa.me/?text=${msg}`;
       $("catalog-modal").classList.remove("hidden");
     };
@@ -906,11 +970,17 @@
         state.catFilter = btn.dataset.catFilter;
         document.querySelectorAll(".cat-filter-btn").forEach(b => {
           const active = b.dataset.catFilter === state.catFilter;
-          b.className = `cat-filter-btn px-3.5 py-1.5 rounded-full transition ${active ? "bg-stone-900 text-white" : "text-stone-600 hover:text-stone-900"}`;
+          const isOfferBtn = b.dataset.catFilter === "ofertas";
+          if (active) {
+            b.className = `cat-filter-btn whitespace-nowrap px-3.5 py-1.5 rounded-full transition ${isOfferBtn ? "bg-rose-600 text-white" : "bg-stone-900 text-white"}`;
+          } else {
+            b.className = `cat-filter-btn whitespace-nowrap px-3.5 py-1.5 rounded-full transition ${isOfferBtn ? "bg-rose-100 text-rose-700 hover:bg-rose-200" : "bg-stone-200/70 text-stone-600 hover:text-stone-900"}`;
+          }
         });
         renderPublicCatalog();
       };
     });
+    $("cat-style-filter").onchange = (e) => { state.catStyleFilter = e.target.value; renderPublicCatalog(); };
     $("cat-search").oninput = (e) => { state.catSearch = e.target.value; renderPublicCatalog(); };
 
     // ==================== AUTENTICACIÓN DE SOCIOS ====================
@@ -1042,6 +1112,8 @@
       const editId = $("p-edit-id").value;
       const name = $("p-name").value.trim();
       const category = $("p-category").value;
+      const gender = $("p-gender").value;
+      const style = $("p-style").value;
       const size = $("p-size").value.trim();
       const color = $("p-color").value.trim();
       const qty = Number($("p-qty").value);
@@ -1060,20 +1132,20 @@
       try {
         if (editId) {
           await updateDoc(doc(db, "products", editId), {
-            name, category, size, color, stock: qty, costPrice, salePrice, promoPrice, date, monthKey: date.slice(0, 7), image, visible
+            name, category, gender, style, size, color, stock: qty, costPrice, salePrice, promoPrice, date, monthKey: date.slice(0, 7), image, visible
           });
           await setDoc(doc(db, "public_catalog", editId), {
-            name, category, size, color, price: salePrice, promoPrice, stock: qty, image, active: visible, updatedAt: Date.now()
+            name, category, gender, style, size, color, price: salePrice, promoPrice, stock: qty, image, active: visible, updatedAt: Date.now()
           }, { merge: true });
           showToast("Producto actualizado");
         } else {
           const ref = await addDoc(collection(db, "products"), {
-            name, category, size, color, stock: qty, initialQty: qty, costPrice, salePrice, promoPrice,
+            name, category, gender, style, size, color, stock: qty, initialQty: qty, costPrice, salePrice, promoPrice,
             date, monthKey: date.slice(0, 7), image, visible,
             createdAt: Date.now(), createdBy: state.user.email
           });
           await setDoc(doc(db, "public_catalog", ref.id), {
-            name, category, size, color, price: salePrice, promoPrice, stock: qty, image, active: visible, updatedAt: Date.now()
+            name, category, gender, style, size, color, price: salePrice, promoPrice, stock: qty, image, active: visible, updatedAt: Date.now()
           });
 
           if ($("p-is-credit").checked) {
@@ -1105,6 +1177,8 @@
       $("purchase-form-title").textContent = "Editar Producto";
       $("p-name").value = p.name;
       $("p-category").value = p.category;
+      $("p-gender").value = p.gender || "";
+      $("p-style").value = p.style || "";
       $("p-size").value = p.size;
       $("p-color").value = p.color;
       $("p-qty").value = p.stock;
@@ -1134,19 +1208,25 @@
 
     $("inv-search").oninput = () => renderInventory();
     $("inv-cat-filter").onchange = () => renderInventory();
+    $("inv-gender-filter").onchange = () => renderInventory();
+    $("inv-style-filter").onchange = () => renderInventory();
     $("inv-stock-filter").onchange = () => renderInventory();
 
     function renderInventory() {
       const q = $("inv-search").value.toLowerCase().trim();
       const cat = $("inv-cat-filter").value;
+      const gen = $("inv-gender-filter").value;
+      const sty = $("inv-style-filter").value;
       const stockF = $("inv-stock-filter").value;
 
       const list = state.products.filter(p => {
         if (cat !== "all" && p.category !== cat) return false;
+        if (gen !== "all" && p.gender !== gen) return false;
+        if (sty !== "all" && p.style !== sty) return false;
         if (stockF === "available" && Number(p.stock) <= 0) return false;
         if (stockF === "ofertas" && (!hasOffer(p) || Number(p.stock) <= 0)) return false;
         if (stockF === "out" && Number(p.stock) > 0) return false;
-        if (q && !`${p.name} ${p.size} ${p.color}`.toLowerCase().includes(q)) return false;
+        if (q && !`${p.name} ${p.size} ${p.color} ${p.gender || ""} ${p.style || ""}`.toLowerCase().includes(q)) return false;
         return true;
       });
 
@@ -1158,6 +1238,8 @@
 
       grid.innerHTML = list.map(p => {
         const onSale = hasOffer(p);
+        const gLabel = genderLabel(p.gender);
+        const sLabel = styleLabel(p.style);
         return `
         <div class="bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-sm flex flex-col">
           <div class="flex gap-3 p-4">
@@ -1166,18 +1248,19 @@
             </div>
             <div class="flex-1 min-w-0">
               <div class="flex items-center justify-between gap-1">
-                <div class="flex items-center gap-1">
+                <div class="flex flex-wrap items-center gap-1">
                   <span class="text-[10px] uppercase tracking-wider font-semibold px-2 py-0.5 rounded-full ${p.category === "tenis" ? "bg-stone-900 text-white" : "bg-stone-200 text-stone-800"}">
                     ${p.category}
                   </span>
+                  ${gLabel ? `<span class="text-[10px] uppercase tracking-wider font-medium px-2 py-0.5 rounded-full bg-stone-100 text-stone-700">${esc(gLabel)}</span>` : ""}
                   ${onSale ? `<span class="text-[10px] uppercase tracking-wider font-semibold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">Oferta</span>` : ""}
                 </div>
-                <span class="text-xs font-semibold ${p.stock > 0 ? "text-emerald-600" : "text-rose-500"}">
+                <span class="text-xs font-semibold flex-shrink-0 ${p.stock > 0 ? "text-emerald-600" : "text-rose-500"}">
                   ${p.stock > 0 ? `Stock: ${p.stock}` : "Agotado"}
                 </span>
               </div>
               <h4 class="font-display font-semibold text-sm truncate mt-1">${esc(p.name)}</h4>
-              <p class="text-xs text-stone-500">Talla ${esc(p.size)} · ${esc(p.color)}</p>
+              <p class="text-xs text-stone-500">Talla ${esc(p.size)} · ${esc(p.color)}${sLabel ? ` · ${esc(sLabel)}` : ""}</p>
               <div class="flex flex-wrap gap-x-3 gap-y-0.5 mt-1.5 text-xs">
                 <span class="text-stone-500">Costo: <strong>${money(p.costPrice)}</strong></span>
                 <span class="text-stone-900">Venta: ${onSale ? `<span class="line-through text-stone-400">${money(p.salePrice)}</span> <strong class="text-rose-600">${money(p.promoPrice)}</strong>` : `<strong>${money(p.salePrice)}</strong>`}</span>
@@ -1245,7 +1328,8 @@
         await setDoc(doc(db, "public_catalog", p.id), { stock: newStock, updatedAt: Date.now() }, { merge: true });
 
         const saleRef = await addDoc(collection(db, "sales"), {
-          productId: p.id, productName: p.name, category: p.category, size: p.size, color: p.color,
+          productId: p.id, productName: p.name, category: p.category,
+          gender: p.gender || "", style: p.style || "", size: p.size, color: p.color,
           qty, unitCost: Number(p.costPrice), unitPrice, totalAmount, totalCost, profit,
           paymentMethod, customerName: customerName || "Cliente General",
           date, monthKey: date.slice(0, 7), createdAt: Date.now(), createdBy: state.user.email
@@ -1286,7 +1370,10 @@
       const currentVal = sel.value;
       const available = state.products.filter(p => Number(p.stock) > 0);
       sel.innerHTML = `<option value="">Selecciona un producto...</option>` +
-        available.map(p => `<option value="${p.id}">${esc(p.name)} — Talla ${esc(p.size)} (${esc(p.color)}) | Stock: ${p.stock} | ${money(effectivePrice(p))}${hasOffer(p) ? " (OFERTA)" : ""}</option>`).join("");
+        available.map(p => {
+          const g = genderLabel(p.gender);
+          return `<option value="${p.id}">${esc(p.name)}${g ? ` (${g})` : ""} — Talla ${esc(p.size)} (${esc(p.color)}) | Stock: ${p.stock} | ${money(effectivePrice(p))}${hasOffer(p) ? " [OFERTA]" : ""}</option>`;
+        }).join("");
       if (available.some(x => x.id === currentVal)) sel.value = currentVal;
 
       const tbody = $("sales-table");
@@ -1300,7 +1387,7 @@
           <td class="px-4 py-3 text-xs text-stone-500">${esc(s.date)}</td>
           <td class="px-4 py-3">
             <p class="font-medium text-stone-900">${s.qty}x ${esc(s.productName)}</p>
-            <p class="text-xs text-stone-500">${esc(s.size)} · ${esc(s.color)}</p>
+            <p class="text-xs text-stone-500">${esc(s.size)} · ${esc(s.color)}${s.gender ? ` · ${esc(genderLabel(s.gender))}` : ""}</p>
           </td>
           <td class="px-4 py-3 text-xs">
             <p class="text-stone-800">${esc(s.customerName)}</p>
