@@ -1,26 +1,3 @@
-¡Excelente idea! Agregué una nueva sección completa llamada **🎖️ Clientes Frecuentes** con tarjetas digitales de sellos para premiar la **5ta compra**, integrada directamente con tu **Registro de Ventas**.
-
-No tienes que tocar nada en tu Firebase ni cambiar tus reglas: usa tu misma base de datos (`sneakersdb-fdd1c`) y todos tus registros anteriores siguen intactos.
-
-### Qué incluye la nueva función:
-1. **Tarjetas visuales de 5 compras (`1ª`, `2ª`, `3ª`, `4ª` y `5ª 🎁`):**
-   * Al crear una tarjeta puedes empezar en `0` sellos o poner los que ya lleve el cliente si ya te había comprado antes.
-   * Cuando un cliente junta **4 sellos**, su tarjeta se marca como **LISTA PARA 5ª COMPRA 🎉**.
-2. **Descuento configurable:**
-   * Desde el botón **⚙️ Configurar Descuento** defines si en la 5ta compra das un **porcentaje** (ej. `10%`) o un **monto fijo** (ej. `$300`).
-3. **Conectado directo a Ventas:**
-   * En **Registro de Ventas** aparece un selector opcional de **Tarjeta Cliente Frecuente**.
-   * Si el cliente lleva de 0 a 3 sellos, al registrar la venta se le suma **`+1 sello`** automático.
-   * Si ya tiene **4 sellos**, te avisa en pantalla que esa es su **5ta compra**, te da un botón para **aplicar su descuento al precio** con 1 clic y al guardar la venta reinicia su tarjeta a `0` para su siguiente ciclo de 5 pares.
-4. **Enviar tarjeta por WhatsApp o descargarla como imagen:**
-   * Cada tarjeta tiene botón para mandar su avance por **WhatsApp** y un botón **Descargar Tarjeta (PNG)** que genera una tarjeta VIP minimalista de **SneakersDB** con el nombre del cliente y sus sellos actuales lista para enviársela por mensaje.
-
----
-
-### Código actualizado (`index.html`)
-
-Reemplaza tu `index.html` en GitHub con este código:
-
 ```html
 <!DOCTYPE html>
 <html lang="es">
@@ -485,7 +462,6 @@ Reemplaza tu `index.html` en GitHub con este código:
             </div>
           </div>
 
-          <!-- Aviso de Tarjeta Frecuente en Venta -->
           <div id="s-loyalty-box" class="hidden p-4 rounded-xl bg-stone-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="space-y-1">
               <p id="s-loyalty-msg" class="text-xs font-medium"></p>
@@ -559,7 +535,6 @@ Reemplaza tu `index.html` en GitHub con este código:
           </div>
         </div>
 
-        <!-- Configuración de Descuento 5ta Compra -->
         <form id="loyalty-config-form" class="hidden bg-white p-5 rounded-2xl border border-stone-200 shadow-sm space-y-4 max-w-xl">
           <div class="flex justify-between items-center border-b border-stone-100 pb-2">
             <h3 class="font-display font-semibold text-sm">Descuento automático en la 5ta compra</h3>
@@ -582,7 +557,6 @@ Reemplaza tu `index.html` en GitHub con este código:
           <button type="submit" class="px-5 py-2 rounded-xl bg-stone-900 text-white text-xs font-medium">Guardar Descuento</button>
         </form>
 
-        <!-- Formulario Nueva Tarjeta -->
         <form id="loyalty-form" class="hidden bg-white p-5 rounded-2xl border border-stone-200 shadow-sm grid grid-cols-1 sm:grid-cols-4 gap-4 items-end">
           <div>
             <label class="block text-xs font-medium text-stone-600 mb-1">Nombre del cliente *</label>
@@ -601,7 +575,6 @@ Reemplaza tu `index.html` en GitHub con este código:
           </button>
         </form>
 
-        <!-- KPIs Frecuentes -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div class="bg-white p-4 rounded-2xl border border-stone-200">
             <p class="text-[11px] uppercase text-stone-500">Tarjetas Activas</p>
@@ -617,7 +590,6 @@ Reemplaza tu `index.html` en GitHub con este código:
           </div>
         </div>
 
-        <!-- Filtros -->
         <div class="flex flex-wrap gap-3">
           <input id="loyalty-search" type="text" placeholder="Buscar cliente por nombre o teléfono..."
             class="px-4 py-2 rounded-xl bg-white border border-stone-200 text-sm w-full sm:w-64 focus:outline-none focus:border-stone-900" />
@@ -1735,16 +1707,13 @@ Reemplaza tu `index.html` en GitHub con este código:
       canvas.height = 560;
       const ctx = canvas.getContext("2d");
 
-      // Fondo tarjeta minimalista dark streetwear
       ctx.fillStyle = "#121212";
       ctx.fillRect(0, 0, 960, 560);
 
-      // Borde sutil
       ctx.strokeStyle = st >= 4 ? "#10b981" : "#333333";
       ctx.lineWidth = 4;
       ctx.strokeRect(24, 24, 912, 512);
 
-      // Marca
       ctx.fillStyle = "#ffffff";
       ctx.font = "bold 38px sans-serif";
       ctx.fillText("SNEAKERSDB", 60, 92);
@@ -1753,7 +1722,6 @@ Reemplaza tu `index.html` en GitHub con este código:
       ctx.font = "bold 16px sans-serif";
       ctx.fillText("TARJETA DE CLIENTE FRECUENTE · VIP PASS", 60, 124);
 
-      // Badge estado
       ctx.fillStyle = st >= 4 ? "#10b981" : "#292524";
       ctx.fillRect(620, 62, 280, 42);
       ctx.fillStyle = st >= 4 ? "#052e16" : "#e7e5e4";
@@ -1762,7 +1730,6 @@ Reemplaza tu `index.html` en GitHub con este código:
       ctx.fillText(st >= 4 ? "5TA COMPRA DESBLOQUEADA" : `${st} DE 4 SELLOS`, 760, 89);
       ctx.textAlign = "left";
 
-      // Nombre cliente
       ctx.fillStyle = "#a8a29e";
       ctx.font = "16px sans-serif";
       ctx.fillText("TITULAR", 60, 195);
@@ -1770,7 +1737,6 @@ Reemplaza tu `index.html` en GitHub con este código:
       ctx.font = "bold 34px sans-serif";
       ctx.fillText(card.customerName.toUpperCase(), 60, 236);
 
-      // 5 círculos de sellos
       const labels = ["1ª", "2ª", "3ª", "4ª", "5ª ★"];
       for (let i = 0; i < 5; i++) {
         const cx = 135 + i * 172;
@@ -1798,7 +1764,6 @@ Reemplaza tu `index.html` en GitHub con este código:
       }
       ctx.textAlign = "left";
 
-      // Pie de tarjeta
       ctx.fillStyle = "#d6d3d1";
       ctx.font = "18px sans-serif";
       ctx.fillText(`Beneficio en tu 5ta compra: ${loyaltyDiscountText()}`, 60, 488);
@@ -2306,5 +2271,3 @@ Reemplaza tu `index.html` en GitHub con este código:
 </body>
 </html>
 ```
-
-Súbelo a GitHub (con el lápiz ✏️ en `index.html` → reemplazar todo → **Commit changes**), espera 1–2 minutos y abre tu link con `Ctrl + Shift + R` (o ventana de incógnito) para probar las nuevas **Tarjetas de Clientes Frecuentes**.
