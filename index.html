@@ -1,3 +1,27 @@
+¡Excelente idea! Agregué una nueva sección completa llamada **🎖️ Clientes Frecuentes** con tarjetas digitales de sellos para premiar la **5ta compra**, integrada directamente con tu **Registro de Ventas**.
+
+No tienes que tocar nada en tu Firebase ni cambiar tus reglas: usa tu misma base de datos (`sneakersdb-fdd1c`) y todos tus registros anteriores siguen intactos.
+
+### Qué incluye la nueva función:
+1. **Tarjetas visuales de 5 compras (`1ª`, `2ª`, `3ª`, `4ª` y `5ª 🎁`):**
+   * Al crear una tarjeta puedes empezar en `0` sellos o poner los que ya lleve el cliente si ya te había comprado antes.
+   * Cuando un cliente junta **4 sellos**, su tarjeta se marca como **LISTA PARA 5ª COMPRA 🎉**.
+2. **Descuento configurable:**
+   * Desde el botón **⚙️ Configurar Descuento** defines si en la 5ta compra das un **porcentaje** (ej. `10%`) o un **monto fijo** (ej. `$300`).
+3. **Conectado directo a Ventas:**
+   * En **Registro de Ventas** aparece un selector opcional de **Tarjeta Cliente Frecuente**.
+   * Si el cliente lleva de 0 a 3 sellos, al registrar la venta se le suma **`+1 sello`** automático.
+   * Si ya tiene **4 sellos**, te avisa en pantalla que esa es su **5ta compra**, te da un botón para **aplicar su descuento al precio** con 1 clic y al guardar la venta reinicia su tarjeta a `0` para su siguiente ciclo de 5 pares.
+4. **Enviar tarjeta por WhatsApp o descargarla como imagen:**
+   * Cada tarjeta tiene botón para mandar su avance por **WhatsApp** y un botón **Descargar Tarjeta (PNG)** que genera una tarjeta VIP minimalista de **SneakersDB** con el nombre del cliente y sus sellos actuales lista para enviársela por mensaje.
+
+---
+
+### Código actualizado (`index.html`)
+
+Reemplaza tu `index.html` en GitHub con este código:
+
+```html
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -49,7 +73,6 @@
           </div>
         </div>
 
-        <!-- Categorías por Tipo + Género -->
         <div class="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs font-medium">
           <button data-cat-filter="all" class="cat-filter-btn whitespace-nowrap px-3.5 py-1.5 rounded-full bg-stone-900 text-white transition">Todos</button>
           <button data-cat-filter="tenis-hombre" class="cat-filter-btn whitespace-nowrap px-3.5 py-1.5 rounded-full bg-stone-200/70 text-stone-600 hover:text-stone-900 transition">Tenis Hombre</button>
@@ -167,6 +190,9 @@
           </button>
           <button data-tab="sales" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl flex items-center gap-3 text-stone-300 hover:bg-stone-900">
             <span>💰</span> Registro de Ventas
+          </button>
+          <button data-tab="loyalty" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl flex items-center gap-3 text-stone-300 hover:bg-stone-900">
+            <span>🎖️</span> Clientes Frecuentes
           </button>
           <button data-tab="customers" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl flex items-center gap-3 text-stone-300 hover:bg-stone-900">
             <span>🤝</span> Clientes (Por Cobrar)
@@ -410,7 +436,7 @@
       <section id="tab-sales" class="tab-panel hidden space-y-6">
         <div>
           <h2 class="font-display text-2xl font-bold">Registro de Ventas</h2>
-          <p class="text-sm text-stone-500">Al registrar una venta se descuenta el stock y si es a crédito se agrega a Clientes por Cobrar.</p>
+          <p class="text-sm text-stone-500">Descuenta stock, registra crédito si aplica y acumula sellos en la Tarjeta de Cliente Frecuente.</p>
         </div>
 
         <form id="sale-form" class="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm space-y-4">
@@ -446,11 +472,31 @@
                 <option value="credito">A Crédito (Cliente queda a deber)</option>
               </select>
             </div>
-            <div class="sm:col-span-2">
-              <label class="block text-xs font-medium text-stone-600 mb-1">Nombre del Cliente (opcional en contado / obligatorio en crédito)</label>
+            <div>
+              <label class="block text-xs font-medium text-stone-600 mb-1">Tarjeta Cliente Frecuente (opcional)</label>
+              <select id="s-loyalty-card" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm bg-white">
+                <option value="">Ninguna</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-stone-600 mb-1">Nombre del Cliente</label>
               <input id="s-customer" type="text" placeholder="Ej. Carlos Pérez"
                 class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm" />
             </div>
+          </div>
+
+          <!-- Aviso de Tarjeta Frecuente en Venta -->
+          <div id="s-loyalty-box" class="hidden p-4 rounded-xl bg-stone-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1">
+              <p id="s-loyalty-msg" class="text-xs font-medium"></p>
+              <label class="flex items-center gap-2 text-xs text-stone-300 cursor-pointer">
+                <input id="s-loyalty-action" type="checkbox" checked class="rounded border-stone-500" />
+                <span id="s-loyalty-action-label">Sumar sello en su tarjeta al registrar esta venta</span>
+              </label>
+            </div>
+            <button id="s-apply-loyalty-discount" type="button" class="hidden px-4 py-2 rounded-xl bg-emerald-500 text-stone-950 text-xs font-bold hover:bg-emerald-400 transition whitespace-nowrap">
+              Aplicar Descuento 5ª Compra
+            </button>
           </div>
 
           <div id="s-credit-fields" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl bg-amber-50 border border-amber-200">
@@ -494,6 +540,95 @@
             </table>
           </div>
         </div>
+      </section>
+
+      <!-- TAB: CLIENTES FRECUENTES (TARJETAS 5TA COMPRA) -->
+      <section id="tab-loyalty" class="tab-panel hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h2 class="font-display text-2xl font-bold">Tarjetas de Clientes Frecuentes</h2>
+            <p class="text-sm text-stone-500">Acumula sellos por par comprado y premia a tus clientes con descuento en su <strong>5ta compra</strong>.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="btn-toggle-loyalty-config" class="px-4 py-2 rounded-xl bg-white border border-stone-200 text-xs font-medium hover:bg-stone-100">
+              ⚙️ Configurar Descuento (<span id="lc-badge">10%</span>)
+            </button>
+            <button id="btn-toggle-loyalty-form" class="px-4 py-2 rounded-xl bg-stone-900 text-white text-xs font-medium hover:bg-stone-800">
+              + Nueva Tarjeta
+            </button>
+          </div>
+        </div>
+
+        <!-- Configuración de Descuento 5ta Compra -->
+        <form id="loyalty-config-form" class="hidden bg-white p-5 rounded-2xl border border-stone-200 shadow-sm space-y-4 max-w-xl">
+          <div class="flex justify-between items-center border-b border-stone-100 pb-2">
+            <h3 class="font-display font-semibold text-sm">Descuento automático en la 5ta compra</h3>
+            <button type="button" onclick="$('loyalty-config-form').classList.add('hidden')" class="text-xs text-stone-400">Cerrar</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-stone-600 mb-1">Tipo de descuento</label>
+              <select id="lc-type" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm bg-white">
+                <option value="percent">Porcentaje (%)</option>
+                <option value="fixed">Monto fijo ($ MXN)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-stone-600 mb-1">Valor del descuento *</label>
+              <input id="lc-value" type="number" step="0.01" min="1" value="10" required
+                class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm" />
+            </div>
+          </div>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-stone-900 text-white text-xs font-medium">Guardar Descuento</button>
+        </form>
+
+        <!-- Formulario Nueva Tarjeta -->
+        <form id="loyalty-form" class="hidden bg-white p-5 rounded-2xl border border-stone-200 shadow-sm grid grid-cols-1 sm:grid-cols-4 gap-4 items-end">
+          <div>
+            <label class="block text-xs font-medium text-stone-600 mb-1">Nombre del cliente *</label>
+            <input id="l-name" type="text" required placeholder="Ej. Diego Hernández" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-stone-600 mb-1">WhatsApp / Teléfono</label>
+            <input id="l-phone" type="text" placeholder="5215512345678" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-stone-600 mb-1">Sellos iniciales (0 a 4)</label>
+            <input id="l-stamps" type="number" min="0" max="4" value="0" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-sm" />
+          </div>
+          <button type="submit" class="px-4 py-2.5 rounded-xl bg-stone-900 text-white text-sm font-medium hover:bg-stone-800">
+            Crear Tarjeta
+          </button>
+        </form>
+
+        <!-- KPIs Frecuentes -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-white p-4 rounded-2xl border border-stone-200">
+            <p class="text-[11px] uppercase text-stone-500">Tarjetas Activas</p>
+            <p id="loy-total" class="font-display text-2xl font-bold mt-1">0</p>
+          </div>
+          <div class="bg-emerald-50 p-4 rounded-2xl border border-emerald-200">
+            <p class="text-[11px] uppercase text-emerald-700">Listos para su 5ta Compra 🎉</p>
+            <p id="loy-ready" class="font-display text-2xl font-bold mt-1 text-emerald-700">0</p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-stone-200">
+            <p class="text-[11px] uppercase text-stone-500">Descuentos 5ta Compra Canjeados</p>
+            <p id="loy-redeemed" class="font-display text-2xl font-bold mt-1">0</p>
+          </div>
+        </div>
+
+        <!-- Filtros -->
+        <div class="flex flex-wrap gap-3">
+          <input id="loyalty-search" type="text" placeholder="Buscar cliente por nombre o teléfono..."
+            class="px-4 py-2 rounded-xl bg-white border border-stone-200 text-sm w-full sm:w-64 focus:outline-none focus:border-stone-900" />
+          <select id="loyalty-filter" class="px-3 py-2 rounded-xl bg-white border border-stone-200 text-sm">
+            <option value="all">Todas las tarjetas</option>
+            <option value="ready">Listas para 5ta compra 🎉</option>
+            <option value="progress">En progreso (0 a 3 sellos)</option>
+          </select>
+        </div>
+
+        <div id="loyalty-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
       </section>
 
       <!-- TAB: CLIENTES POR COBRAR -->
@@ -768,6 +903,8 @@
       customerDebts: [],
       businessDebts: [],
       expenses: [],
+      loyaltyCards: [],
+      loyaltyConfig: { discountType: "percent", discountValue: 10 },
       publicCatalog: [],
       settings: { whatsapp: "" },
       catFilter: "all",
@@ -786,13 +923,16 @@
     const effectivePrice = (p) => hasOffer(p) ? Number(p.promoPrice) : Number(p.salePrice ?? p.price ?? 0);
     const genderLabel = (g) => g === "hombre" ? "Hombre" : g === "mujer" ? "Mujer" : g === "unisex" ? "Unisex" : "";
     const styleLabel = (s) => s === "casual" ? "Casual" : s === "deportivo" ? "Deportivo" : "";
+    const loyaltyDiscountText = () => state.loyaltyConfig.discountType === "fixed"
+      ? `${money(state.loyaltyConfig.discountValue)} de descuento`
+      : `${state.loyaltyConfig.discountValue}% de descuento`;
 
     function showToast(msg) {
       const t = $("toast");
       t.textContent = msg;
       t.classList.remove("hidden");
       clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => t.classList.add("hidden"), 3000);
+      window.__toastTimer = setTimeout(() => t.classList.add("hidden"), 3200);
     }
 
     function compressImage(file, maxSize = 650, quality = 0.72) {
@@ -951,12 +1091,7 @@
       }
 
       const waNum = (state.settings.whatsapp || "").replace(/\D/g, "");
-      const details = [
-        `Talla ${item.size}`,
-        item.color,
-        gLabel,
-        sLabel
-      ].filter(Boolean).join(", ");
+      const details = [`Talla ${item.size}`, item.color, gLabel, sLabel].filter(Boolean).join(", ");
       const msg = encodeURIComponent(`Hola! Me interesa del catálogo de SneakersDB: *${item.name}* (${details}) en ${money(finalPrice)}${onSale ? " (Oferta)" : ""}. ¿Sigue disponible?`);
       $("cm-wa").href = waNum ? `https://wa.me/${waNum}?text=${msg}` : `https://wa.me/?text=${msg}`;
       $("catalog-modal").classList.remove("hidden");
@@ -1031,6 +1166,22 @@
           state.sales = snap.docs.map(d => ({ id: d.id, ...d.data() }));
           renderAll();
         }, onFsError),
+        onSnapshot(query(collection(db, "loyalty_cards"), orderBy("createdAt", "desc")), (snap) => {
+          state.loyaltyCards = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          renderAll();
+        }, onFsError),
+        onSnapshot(doc(db, "private_settings", "loyalty"), (snap) => {
+          if (snap.exists()) {
+            state.loyaltyConfig = snap.data();
+          }
+          $("lc-type").value = state.loyaltyConfig.discountType || "percent";
+          $("lc-value").value = state.loyaltyConfig.discountValue || 10;
+          $("lc-badge").textContent = state.loyaltyConfig.discountType === "fixed"
+            ? money(state.loyaltyConfig.discountValue)
+            : `${state.loyaltyConfig.discountValue}%`;
+          renderLoyalty();
+          updateSaleLoyaltyUI();
+        }),
         onSnapshot(query(collection(db, "customer_debts"), orderBy("createdAt", "desc")), (snap) => {
           state.customerDebts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
           renderAll();
@@ -1291,6 +1442,48 @@
     $("s-price").oninput = updateSalePreview;
     $("s-payment").onchange = (e) => $("s-credit-fields").classList.toggle("hidden", e.target.value !== "credito");
 
+    $("s-loyalty-card").onchange = () => {
+      const card = state.loyaltyCards.find(c => c.id === $("s-loyalty-card").value);
+      if (card) {
+        $("s-customer").value = card.customerName;
+        if (card.customerPhone) $("s-phone").value = card.customerPhone;
+      }
+      updateSaleLoyaltyUI();
+    };
+
+    function updateSaleLoyaltyUI() {
+      const card = state.loyaltyCards.find(c => c.id === $("s-loyalty-card").value);
+      const box = $("s-loyalty-box");
+      if (!card) {
+        box.classList.add("hidden");
+        return;
+      }
+      box.classList.remove("hidden");
+      const stamps = Number(card.stamps || 0);
+      if (stamps >= 4) {
+        $("s-loyalty-msg").innerHTML = `🎉 <strong>¡Esta es la 5ta compra de ${esc(card.customerName)}!</strong> Le corresponde ${loyaltyDiscountText()}.`;
+        $("s-loyalty-action-label").textContent = "Canjear premio de 5ta compra y reiniciar tarjeta a 0";
+        $("s-apply-loyalty-discount").classList.remove("hidden");
+      } else {
+        $("s-loyalty-msg").innerHTML = `Tarjeta de <strong>${esc(card.customerName)}</strong>: tiene <strong>${stamps}/4 sellos</strong> (le faltan ${5 - stamps} compras para su descuento).`;
+        $("s-loyalty-action-label").textContent = `Sumar sello (+1 par) al registrar esta venta (quedará en ${stamps + 1}/4)`;
+        $("s-apply-loyalty-discount").classList.add("hidden");
+      }
+    }
+
+    $("s-apply-loyalty-discount").onclick = () => {
+      const p = state.products.find(x => x.id === $("s-product").value);
+      const base = p ? effectivePrice(p) : Number($("s-price").value || 0);
+      if (!base) return showToast("Selecciona primero un producto para calcular el descuento.");
+      const val = Number(state.loyaltyConfig.discountValue || 10);
+      const finalPrice = state.loyaltyConfig.discountType === "fixed"
+        ? Math.max(0, base - val)
+        : Math.max(0, Math.round(base * (1 - val / 100) * 100) / 100);
+      $("s-price").value = finalPrice;
+      updateSalePreview();
+      showToast(`Descuento aplicado (${loyaltyDiscountText()})`);
+    };
+
     function updateSalePreview() {
       const p = state.products.find(x => x.id === $("s-product").value);
       if (!p) { $("s-preview-profit").textContent = "Selecciona un producto para ver la ganancia estimada."; return; }
@@ -1317,6 +1510,7 @@
       const date = $("s-date").value;
       const paymentMethod = $("s-payment").value;
       const customerName = $("s-customer").value.trim();
+      const loyaltyCardId = $("s-loyalty-card").value;
 
       if (paymentMethod === "credito" && !customerName) {
         return showToast("Para ventas a crédito debes ingresar el nombre del cliente.");
@@ -1332,6 +1526,7 @@
           gender: p.gender || "", style: p.style || "", size: p.size, color: p.color,
           qty, unitCost: Number(p.costPrice), unitPrice, totalAmount, totalCost, profit,
           paymentMethod, customerName: customerName || "Cliente General",
+          loyaltyCardId: loyaltyCardId || "",
           date, monthKey: date.slice(0, 7), createdAt: Date.now(), createdBy: state.user.email
         });
 
@@ -1348,11 +1543,40 @@
           });
         }
 
+        if (loyaltyCardId && $("s-loyalty-action").checked) {
+          const card = state.loyaltyCards.find(c => c.id === loyaltyCardId);
+          if (card) {
+            const curStamps = Number(card.stamps || 0);
+            const curTotal = Number(card.totalPurchases || 0) + 1;
+            const curRedeemed = Number(card.rewardsRedeemed || 0);
+            if (curStamps >= 4) {
+              await updateDoc(doc(db, "loyalty_cards", card.id), {
+                stamps: 0,
+                totalPurchases: curTotal,
+                rewardsRedeemed: curRedeemed + 1,
+                lastActivity: date,
+                history: [...(card.history || []), { date, note: `5ta compra canjeada (${p.name})` }]
+              });
+              showToast(`🎉 Venta guardada y 5ta compra canjeada para ${card.customerName}`);
+            } else {
+              await updateDoc(doc(db, "loyalty_cards", card.id), {
+                stamps: curStamps + 1,
+                totalPurchases: curTotal,
+                lastActivity: date,
+                history: [...(card.history || []), { date, note: `Compra #${curStamps + 1} (${p.name})` }]
+              });
+              showToast(`Venta registrada y +1 sello agregado a ${card.customerName}`);
+            }
+          }
+        } else {
+          showToast("Venta registrada con éxito");
+        }
+
         $("sale-form").reset();
         $("s-date").value = todayStr();
         $("s-credit-fields").classList.add("hidden");
+        $("s-loyalty-box").classList.add("hidden");
         $("s-preview-profit").textContent = "Selecciona un producto para ver la ganancia estimada.";
-        showToast("Venta registrada con éxito");
       } catch (err) {
         console.error(err);
         showToast("Error al registrar venta: " + err.message);
@@ -1375,6 +1599,15 @@
           return `<option value="${p.id}">${esc(p.name)}${g ? ` (${g})` : ""} — Talla ${esc(p.size)} (${esc(p.color)}) | Stock: ${p.stock} | ${money(effectivePrice(p))}${hasOffer(p) ? " [OFERTA]" : ""}</option>`;
         }).join("");
       if (available.some(x => x.id === currentVal)) sel.value = currentVal;
+
+      const lSel = $("s-loyalty-card");
+      const currentCard = lSel.value;
+      lSel.innerHTML = `<option value="">Ninguna</option>` +
+        state.loyaltyCards.map(c => {
+          const st = Number(c.stamps || 0);
+          return `<option value="${c.id}">${esc(c.customerName)} (${st >= 4 ? "🎉 LISTA PARA 5ª COMPRA" : `${st}/4 sellos`})</option>`;
+        }).join("");
+      if (state.loyaltyCards.some(x => x.id === currentCard)) lSel.value = currentCard;
 
       const tbody = $("sales-table");
       if (!state.sales.length) {
@@ -1404,7 +1637,281 @@
       `).join("");
     }
 
-    // ==================== CLIENTES Y DEUDAS ====================
+    // ==================== CLIENTES FRECUENTES (TARJETA 5TA COMPRA) ====================
+    $("btn-toggle-loyalty-form").onclick = () => $("loyalty-form").classList.toggle("hidden");
+    $("btn-toggle-loyalty-config").onclick = () => $("loyalty-config-form").classList.toggle("hidden");
+
+    $("loyalty-config-form").onsubmit = async (e) => {
+      e.preventDefault();
+      try {
+        await setDoc(doc(db, "private_settings", "loyalty"), {
+          discountType: $("lc-type").value,
+          discountValue: Number($("lc-value").value || 10)
+        }, { merge: true });
+        $("loyalty-config-form").classList.add("hidden");
+        showToast("Descuento de 5ta compra actualizado");
+      } catch (err) { showToast("Error: " + err.message); }
+    };
+
+    $("loyalty-form").onsubmit = async (e) => {
+      e.preventDefault();
+      try {
+        const stamps = Math.min(4, Math.max(0, Number($("l-stamps").value || 0)));
+        await addDoc(collection(db, "loyalty_cards"), {
+          customerName: $("l-name").value.trim(),
+          customerPhone: $("l-phone").value.trim(),
+          stamps,
+          totalPurchases: stamps,
+          rewardsRedeemed: 0,
+          lastActivity: todayStr(),
+          history: stamps > 0 ? [{ date: todayStr(), note: `Tarjeta iniciada con ${stamps} sello(s)` }] : [],
+          createdAt: Date.now()
+        });
+        $("loyalty-form").reset();
+        $("l-stamps").value = 0;
+        $("loyalty-form").classList.add("hidden");
+        showToast("Tarjeta de cliente frecuente creada");
+      } catch (err) { showToast("Error: " + err.message); }
+    };
+
+    window.__loyaltyStamp = async (id, delta) => {
+      const card = state.loyaltyCards.find(c => c.id === id);
+      if (!card) return;
+      const cur = Number(card.stamps || 0);
+      const next = Math.min(4, Math.max(0, cur + delta));
+      if (next === cur) return;
+      try {
+        await updateDoc(doc(db, "loyalty_cards", id), {
+          stamps: next,
+          totalPurchases: Math.max(0, Number(card.totalPurchases || 0) + delta),
+          lastActivity: todayStr(),
+          history: [...(card.history || []), { date: todayStr(), note: delta > 0 ? "Sello manual (+1)" : "Ajuste manual (-1)" }]
+        });
+        showToast(delta > 0 ? "+1 sello agregado" : "Sello descontado");
+      } catch (err) { showToast("Error: " + err.message); }
+    };
+
+    window.__loyaltyRedeem = async (id) => {
+      const card = state.loyaltyCards.find(c => c.id === id);
+      if (!card) return;
+      if (!confirm(`¿Confirmar que ${card.customerName} usó su descuento de 5ta compra (${loyaltyDiscountText()}) y reiniciar su tarjeta a 0?`)) return;
+      try {
+        await updateDoc(doc(db, "loyalty_cards", id), {
+          stamps: 0,
+          totalPurchases: Number(card.totalPurchases || 0) + 1,
+          rewardsRedeemed: Number(card.rewardsRedeemed || 0) + 1,
+          lastActivity: todayStr(),
+          history: [...(card.history || []), { date: todayStr(), note: `5ta compra canjeada (${loyaltyDiscountText()})` }]
+        });
+        showToast(`🎉 5ta compra canjeada para ${card.customerName}. Tarjeta reiniciada.`);
+      } catch (err) { showToast("Error: " + err.message); }
+    };
+
+    window.__deleteLoyalty = async (id) => {
+      if (!confirm("¿Eliminar esta tarjeta de cliente frecuente?")) return;
+      await deleteDoc(doc(db, "loyalty_cards", id));
+      showToast("Tarjeta eliminada");
+    };
+
+    window.__sendLoyaltyWhatsApp = (id) => {
+      const card = state.loyaltyCards.find(c => c.id === id);
+      if (!card) return;
+      const st = Number(card.stamps || 0);
+      const dots = Array.from({ length: 4 }, (_, i) => i < st ? "🖤" : "🤍").join(" ") + (st >= 4 ? " 🎁" : " 🔒");
+      const statusText = st >= 4
+        ? `¡Ya completaste tus 4 compras! En tu *próxima compra (la 5ta)* tienes *${loyaltyDiscountText()}* 🎉`
+        : `Llevas *${st} de 4* compras acumuladas. ¡Solo te faltan *${5 - st}* compras para tu 5ta compra con *${loyaltyDiscountText()}*!`;
+      const msg = encodeURIComponent(`*SNEAKERSDB — Tarjeta Cliente Frecuente*\nHola ${card.customerName}! 👋\n\nTu progreso:\n${dots}\n\n${statusText}`);
+      const phone = (card.customerPhone || "").replace(/\D/g, "");
+      window.open(phone ? `https://wa.me/${phone}?text=${msg}` : `https://wa.me/?text=${msg}`, "_blank");
+    };
+
+    window.__downloadLoyaltyCard = (id) => {
+      const card = state.loyaltyCards.find(c => c.id === id);
+      if (!card) return;
+      const st = Number(card.stamps || 0);
+      const canvas = document.createElement("canvas");
+      canvas.width = 960;
+      canvas.height = 560;
+      const ctx = canvas.getContext("2d");
+
+      // Fondo tarjeta minimalista dark streetwear
+      ctx.fillStyle = "#121212";
+      ctx.fillRect(0, 0, 960, 560);
+
+      // Borde sutil
+      ctx.strokeStyle = st >= 4 ? "#10b981" : "#333333";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(24, 24, 912, 512);
+
+      // Marca
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 38px sans-serif";
+      ctx.fillText("SNEAKERSDB", 60, 92);
+
+      ctx.fillStyle = "#a8a29e";
+      ctx.font = "bold 16px sans-serif";
+      ctx.fillText("TARJETA DE CLIENTE FRECUENTE · VIP PASS", 60, 124);
+
+      // Badge estado
+      ctx.fillStyle = st >= 4 ? "#10b981" : "#292524";
+      ctx.fillRect(620, 62, 280, 42);
+      ctx.fillStyle = st >= 4 ? "#052e16" : "#e7e5e4";
+      ctx.font = "bold 16px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(st >= 4 ? "5TA COMPRA DESBLOQUEADA" : `${st} DE 4 SELLOS`, 760, 89);
+      ctx.textAlign = "left";
+
+      // Nombre cliente
+      ctx.fillStyle = "#a8a29e";
+      ctx.font = "16px sans-serif";
+      ctx.fillText("TITULAR", 60, 195);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 34px sans-serif";
+      ctx.fillText(card.customerName.toUpperCase(), 60, 236);
+
+      // 5 círculos de sellos
+      const labels = ["1ª", "2ª", "3ª", "4ª", "5ª ★"];
+      for (let i = 0; i < 5; i++) {
+        const cx = 135 + i * 172;
+        const cy = 355;
+        const filled = i < 4 ? i < st : st >= 4;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 52, 0, Math.PI * 2);
+        if (i === 4 && st >= 4) {
+          ctx.fillStyle = "#10b981";
+          ctx.fill();
+        } else if (filled) {
+          ctx.fillStyle = "#ffffff";
+          ctx.fill();
+        } else {
+          ctx.fillStyle = "#1c1917";
+          ctx.fill();
+          ctx.strokeStyle = i === 4 ? "#10b981" : "#44403c";
+          ctx.lineWidth = 3;
+          ctx.stroke();
+        }
+        ctx.fillStyle = (i === 4 && st >= 4) ? "#052e16" : filled ? "#121212" : "#78716c";
+        ctx.font = "bold 24px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(filled && i < 4 ? "✓" : labels[i], cx, cy + 8);
+      }
+      ctx.textAlign = "left";
+
+      // Pie de tarjeta
+      ctx.fillStyle = "#d6d3d1";
+      ctx.font = "18px sans-serif";
+      ctx.fillText(`Beneficio en tu 5ta compra: ${loyaltyDiscountText()}`, 60, 488);
+      ctx.fillStyle = "#78716c";
+      ctx.font = "15px sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillText(`Compras totales: ${card.totalPurchases || 0}`, 900, 488);
+
+      const link = document.createElement("a");
+      link.download = `Tarjeta_SneakersDB_${card.customerName.replace(/\s+/g, "_")}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+      showToast("Tarjeta PNG descargada para enviar al cliente");
+    };
+
+    $("loyalty-search").oninput = () => renderLoyalty();
+    $("loyalty-filter").onchange = () => renderLoyalty();
+
+    function renderLoyalty() {
+      const q = $("loyalty-search").value.toLowerCase().trim();
+      const flt = $("loyalty-filter").value;
+
+      const totalCards = state.loyaltyCards.length;
+      const readyCount = state.loyaltyCards.filter(c => Number(c.stamps || 0) >= 4).length;
+      const totalRedeemed = state.loyaltyCards.reduce((a, c) => a + Number(c.rewardsRedeemed || 0), 0);
+
+      $("loy-total").textContent = totalCards;
+      $("loy-ready").textContent = readyCount;
+      $("loy-redeemed").textContent = totalRedeemed;
+
+      const list = state.loyaltyCards.filter(c => {
+        const st = Number(c.stamps || 0);
+        if (flt === "ready" && st < 4) return false;
+        if (flt === "progress" && st >= 4) return false;
+        if (q && !`${c.customerName} ${c.customerPhone || ""}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const grid = $("loyalty-grid");
+      if (!list.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-12 text-sm text-stone-400">No hay tarjetas de clientes frecuentes todavía.</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(c => {
+        const st = Number(c.stamps || 0);
+        const ready = st >= 4;
+        const circles = [0, 1, 2, 3, 4].map(i => {
+          if (i < 4) {
+            const filled = i < st;
+            return `<div class="w-10 h-10 rounded-full flex items-center justify-center text-xs font-bold border ${
+              filled
+                ? (ready ? "bg-emerald-400 text-stone-950 border-emerald-400" : "bg-stone-900 text-white border-stone-900")
+                : (ready ? "border-stone-700 text-stone-500" : "bg-stone-100 border-stone-200 text-stone-400")
+            }">${filled ? "✓" : `${i + 1}ª`}</div>`;
+          }
+          return `<div class="w-10 h-10 rounded-full flex items-center justify-center text-[11px] font-bold border ${
+            ready
+              ? "bg-emerald-500 text-stone-950 border-emerald-400 ring-2 ring-emerald-300/40"
+              : "bg-stone-50 border-dashed border-stone-300 text-stone-400"
+          }" title="5ta compra con descuento">🎁</div>`;
+        }).join("");
+
+        return `
+        <div class="rounded-2xl p-5 shadow-sm border flex flex-col justify-between space-y-4 ${
+          ready ? "bg-stone-950 text-white border-emerald-500/60" : "bg-white text-stone-900 border-stone-200"
+        }">
+          <div>
+            <div class="flex justify-between items-start gap-2">
+              <div>
+                <h4 class="font-display font-bold text-base">${esc(c.customerName)}</h4>
+                <p class="text-xs ${ready ? "text-stone-400" : "text-stone-500"}">
+                  ${c.customerPhone ? esc(c.customerPhone) + " · " : ""}Compras: ${c.totalPurchases || 0} · Canjes: ${c.rewardsRedeemed || 0}
+                </p>
+              </div>
+              <span class="text-[10px] uppercase tracking-wider font-semibold px-2.5 py-1 rounded-full ${
+                ready ? "bg-emerald-500 text-stone-950" : "bg-stone-100 text-stone-700"
+              }">
+                ${ready ? "¡5ta Lista!" : `${st}/4 sellos`}
+              </span>
+            </div>
+
+            <div class="flex items-center justify-between gap-1.5 mt-4">
+              ${circles}
+            </div>
+
+            <p class="text-[11px] mt-3 ${ready ? "text-emerald-300 font-medium" : "text-stone-500"}">
+              ${ready
+                ? `🎉 Siguiente compra es la 5ª: aplica ${loyaltyDiscountText()}`
+                : `Le faltan ${5 - st} compras para su ${loyaltyDiscountText()}`
+              }
+            </p>
+          </div>
+
+          <div class="pt-3 border-t ${ready ? "border-stone-800" : "border-stone-100"} flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex gap-1.5">
+              ${ready
+                ? `<button onclick="window.__loyaltyRedeem('${c.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-500 text-stone-950 font-semibold hover:bg-emerald-400">Canjear 5ª</button>`
+                : `<button onclick="window.__loyaltyStamp('${c.id}', 1)" class="px-3 py-1.5 rounded-lg bg-stone-900 text-white font-medium hover:bg-stone-800">+1 Sello</button>`
+              }
+              <button onclick="window.__loyaltyStamp('${c.id}', -1)" class="px-2.5 py-1.5 rounded-lg border ${ready ? "border-stone-700 text-stone-300 hover:bg-stone-800" : "border-stone-200 text-stone-600 hover:bg-stone-100"}" title="Quitar 1 sello">-1</button>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <button onclick="window.__downloadLoyaltyCard('${c.id}')" class="${ready ? "text-stone-300 hover:text-white" : "text-stone-700 hover:underline"} font-medium">PNG</button>
+              <button onclick="window.__sendLoyaltyWhatsApp('${c.id}')" class="text-emerald-500 font-medium hover:underline">WhatsApp</button>
+              <button onclick="window.__deleteLoyalty('${c.id}')" class="text-rose-500 hover:underline">Borrar</button>
+            </div>
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    // ==================== CLIENTES POR COBRAR Y DEUDAS ====================
     $("btn-toggle-cdebt").onclick = () => $("cdebt-form").classList.toggle("hidden");
     $("btn-toggle-bdebt").onclick = () => $("bdebt-form").classList.toggle("hidden");
 
@@ -1790,6 +2297,7 @@
       renderDashboard();
       renderInventory();
       renderSales();
+      renderLoyalty();
       renderDebts();
       renderExpenses();
       renderReport();
@@ -1797,3 +2305,6 @@
   </script>
 </body>
 </html>
+```
+
+Súbelo a GitHub (con el lápiz ✏️ en `index.html` → reemplazar todo → **Commit changes**), espera 1–2 minutos y abre tu link con `Ctrl + Shift + R` (o ventana de incógnito) para probar las nuevas **Tarjetas de Clientes Frecuentes**.
